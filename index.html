@@ -1,0 +1,2903 @@
+<!-- ... existing code ... -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GowokParlay — Simulasi Sportsbook & Mix Parlay Futsal Kelas 8A-8H</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#070b14',
+                            card: '#0f172a',
+                            cardHover: '#162038',
+                            border: '#1e293b',
+                            green: '#10b981',
+                            neon: '#34d399',
+                            gold: '#f59e0b',
+                            goldBright: '#fbbf24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .odd-btn {
+            transition: all 0.16s ease;
+        }
+        .odd-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-color: rgba(52, 211, 153, 0.55);
+            background-color: rgba(16, 185, 129, 0.12);
+        }
+        .odd-btn.selected {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.16));
+            border-color: #34d399;
+            box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.4), 0 8px 20px -8px rgba(16, 185, 129, 0.45);
+        }
+        .hero-grid-bg {
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.16), transparent 42%),
+                radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.14), transparent 38%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-dark text-slate-100 selection:bg-brand-green/30 selection:text-emerald-200">
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-xl border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-auto min-h-[4.25rem] py-2 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand & Badge Simulasi -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="switchMainView('matches')" class="flex items-center gap-2.5 text-left group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-brand-green to-amber-500 p-[1.5px] shadow-lg shadow-emerald-500/20">
+                        <div class="w-full h-full bg-brand-card rounded-[10px] flex items-center justify-center">
+                            <i class="fa-solid fa-futbol text-brand-neon text-lg group-hover:rotate-12 transition-transform"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-lg sm:text-xl tracking-tight text-white">Gowok<span class="text-brand-neon">Parlay</span></span>
+                            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                <i class="fa-solid fa-flask"></i> Simulasi Poin Virtual
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-none mt-0.5">Futsal Antarkelas 8A–8H • Non-Uang Asli</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Navigasi Tab Utama (Desktop) -->
+            <nav class="hidden lg:flex items-center bg-brand-card p-1 rounded-xl border border-brand-border">
+                <button onclick="switchMainView('matches')" id="nav-matches" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500/15 text-brand-neon border border-emerald-500/30">
+                    <i class="fa-solid fa-fire-flame-curved mr-1.5"></i>Pasaran Laga
+                </button>
+                <button onclick="switchMainView('standings')" id="nav-standings" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-ranking-star text-brand-gold mr-1.5"></i>Klasemen 8A–8H
+                </button>
+                <button onclick="switchMainView('history')" id="nav-history" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-receipt text-sky-400"></i>
+                    <span>Tiket Saya</span>
+                    <span id="nav-history-badge" class="px-1.5 py-0.2 text-[10px] bg-sky-500/20 text-sky-300 rounded-full font-mono">0</span>
+                </button>
+                <button onclick="requestBandarAccess()" id="nav-admin" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-amber-300/90 hover:text-amber-200 hover:bg-amber-500/10 transition-all flex items-center gap-1.5">
+                    <i id="nav-admin-icon" class="fa-solid fa-lock text-amber-400"></i>
+                    <span>Panel Bandar</span>
+                </button>
+            </nav>
+
+            <!-- Status Room, Pemain Aktif, Mode Bandar & Saldo Virtual -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Tombol Buka Modal Room & Sinkronisasi -->
+                <button onclick="openRoomSyncModal()" id="room-status-pill" title="Pengaturan Room Online & Sinkronisasi" class="bg-brand-card hover:bg-brand-cardHover border border-brand-border rounded-xl px-2.5 py-1.5 flex items-center gap-2 transition-all">
+                    <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <div class="text-left">
+                        <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider leading-none">Room</div>
+                        <div id="header-room-code" class="font-mono font-extrabold text-xs text-white leading-tight mt-0.5">GOWOK8</div>
+                    </div>
+                    <span id="header-sync-mode" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">Demo/Lokal</span>
+                </button>
+
+                <!-- Pemilih Pemain Aktif -->
+                <div class="bg-brand-card border border-brand-border rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+                    <i class="fa-solid fa-user-check text-brand-neon text-xs"></i>
+                    <div>
+                        <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider leading-none">Pemain</div>
+                        <select id="active-player-select" onchange="switchActivePlayer(this.value)" class="bg-transparent font-bold text-xs text-white focus:outline-none cursor-pointer max-w-[105px] sm:max-w-[130px] truncate mt-0.5">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Badge Bandar Aktif + Tombol Kunci -->
+                <div id="bandar-status-badge" class="hidden items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 rounded-xl px-2.5 py-1.5">
+                    <span class="text-[11px] font-extrabold text-amber-300 flex items-center gap-1 whitespace-nowrap">
+                        <i class="fa-solid fa-crown"></i><span class="hidden xl:inline">Bandar Aktif</span>
+                    </span>
+                    <button onclick="logoutBandar()" title="Kunci Akses Bandar" class="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-[10px] font-bold text-rose-300 flex items-center gap-1 transition-colors">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Kunci</span>
+                    </button>
+                </div>
+
+                <!-- Saldo Virtual Pemain Aktif -->
+                <div class="bg-brand-card border border-brand-gold/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-brand-gold/15 flex items-center justify-center text-brand-gold shrink-0">
+                        <i class="fa-solid fa-coins text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider leading-none">Saldo Virtual</div>
+                        <div id="balance-display" class="font-mono font-extrabold text-xs sm:text-sm text-brand-gold mt-0.5">Rp 1.000.000</div>
+                    </div>
+                    <button onclick="handleHeaderBalanceReset()" id="btn-header-reset-balance" title="Reset Saldo Pemain (Khusus Bandar saat Mode Bandar Aktif)" class="p-1 text-slate-400 hover:text-brand-neon hover:bg-brand-dark rounded-lg transition-colors">
+                        <i class="fa-solid fa-rotate-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile & Tablet -->
+        <div class="flex lg:hidden border-t border-brand-border bg-brand-dark/95 px-2.5 py-1.5 gap-1 overflow-x-auto">
+            <button onclick="switchMainView('matches')" id="mnav-matches" class="flex-1 min-w-[76px] py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-brand-neon border border-emerald-500/30 whitespace-nowrap">
+                <i class="fa-solid fa-fire-flame-curved mr-1"></i>Laga
+            </button>
+            <button onclick="switchMainView('standings')" id="mnav-standings" class="flex-1 min-w-[82px] py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-400 whitespace-nowrap">
+                <i class="fa-solid fa-ranking-star mr-1 text-brand-gold"></i>Klasemen
+            </button>
+            <button onclick="switchMainView('history')" id="mnav-history" class="flex-1 min-w-[82px] py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-400 whitespace-nowrap flex items-center justify-center gap-1">
+                <i class="fa-solid fa-receipt text-sky-400"></i>Tiket <span id="mnav-history-badge" class="px-1 rounded bg-sky-500/20 text-sky-300 font-mono text-[10px]">0</span>
+            </button>
+            <button onclick="requestBandarAccess()" id="mnav-admin" class="flex-1 min-w-[86px] py-1.5 px-2 rounded-lg text-[11px] font-bold text-amber-300 whitespace-nowrap">
+                <i id="mnav-admin-icon" class="fa-solid fa-lock mr-1 text-amber-400"></i>Bandar
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
+        <!-- Hero Banner Turnamen Futsal Kelas 8 (GOWOK CUP • KELAS 8A–8H) -->
+        <section class="hero-grid-bg border border-brand-border rounded-3xl p-4 sm:p-6 mb-5 shadow-xl relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="space-y-2.5 max-w-2xl">
+                    <div class="inline-flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-brand-green/15 text-brand-neon border border-brand-green/35">
+                            <i class="fa-solid fa-trophy mr-1"></i>GOWOK CUP • KELAS 8A–8H
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Simulasi Mix Parlay & Single Bet (Poin Virtual)
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                        Pasaran Futsal Antarkelas <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-neon via-emerald-300 to-brand-goldBright">8A sampai 8H</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Rakit kombinasi <strong>Mix Parlay</strong> atau pasang <strong>Single Bet</strong> pada laga Grup A (8A–8D), Grup B (8E–8H), hingga Big Match. Bagikan kode <span id="hero-room-badge" class="font-mono font-bold text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/25">GOWOK8</span> agar teman-teman ikut bermain sementara Anda mengontrol pasaran & skor sebagai Bandar.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <a href="#matches-section" onclick="switchMainView('matches')" class="px-3.5 py-2 rounded-xl bg-brand-green hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/20">
+                            <i class="fa-solid fa-bolt"></i> Lihat Daftar Laga
+                        </a>
+                        <button onclick="switchMainView('standings')" class="px-3.5 py-2 rounded-xl bg-brand-card hover:bg-brand-cardHover border border-brand-border text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-table-list text-brand-gold"></i> Klasemen & Aturan
+                        </button>
+                        <button onclick="openRoomSyncModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 font-bold text-xs flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-tower-broadcast"></i> Join Room / Sync
+                        </button>
+                        <button onclick="requestBandarAccess()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-crown"></i> Mode Bandar (PIN)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Statistik Cepat Turnamen & Room -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 lg:w-[360px] shrink-0">
+                    <div class="bg-brand-card/90 border border-brand-border rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Laga Terbuka</div>
+                        <div id="hero-open-matches" class="font-mono font-black text-lg sm:text-xl text-brand-neon mt-0.5">8 / 8</div>
+                        <div id="hero-next-kickoff" class="text-[11px] text-slate-400 truncate mt-0.5">Kick-off 13:15 WIB</div>
+                    </div>
+                    <div class="bg-brand-card/90 border border-brand-border rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peserta Room</div>
+                        <div id="hero-players-count" class="font-mono font-black text-lg sm:text-xl text-white mt-0.5">4 Pemain</div>
+                        <div id="hero-tickets-count" class="text-[11px] text-sky-300 truncate mt-0.5">3 Tiket Tercatat</div>
+                    </div>
+                    <div class="bg-brand-card/90 border border-brand-border rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Omzet Room</div>
+                        <div id="hero-total-volume" class="font-mono font-extrabold text-sm sm:text-base text-brand-gold mt-1 truncate">Rp 250.000</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Total poin dipasang</div>
+                    </div>
+                    <div class="bg-brand-card/90 border border-brand-border rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format Laga</div>
+                        <div class="font-extrabold text-sm sm:text-base text-amber-300 mt-1">8A – 8H</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">1X2 • O/U • Voor Gol</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Layout Grid 12 Kolom: Kiri (8 Kolom Konten Utama) & Kanan (4 Kolom Slip Taruhan / Tiket) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- KOLOM KIRI (8 Kolom) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- VIEW 1: PASARAN PERTANDINGAN (Default) -->
+                <div id="view-matches" class="space-y-5">
+                    <!-- Baris Filter Babak, Status Buka/Kunci & Pencarian Tim -->
+                    <div id="matches-section" class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <!-- Filter Babak -->
+                            <div class="flex flex-wrap items-center gap-1.5" id="stage-filter-buttons">
+                                <button onclick="setStageFilter('all')" data-stage="all" class="stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-green text-slate-950 transition-all">
+                                    Semua Laga
+                                </button>
+                                <button onclick="setStageFilter('Grup A')" data-stage="Grup A" class="stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark hover:bg-brand-cardHover text-slate-300 border border-brand-border transition-all">
+                                    Grup A (8A–8D)
+                                </button>
+                                <button onclick="setStageFilter('Grup B')" data-stage="Grup B" class="stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark hover:bg-brand-cardHover text-slate-300 border border-brand-border transition-all">
+                                    Grup B (8E–8H)
+                                </button>
+                                <button onclick="setStageFilter('Big Match')" data-stage="Big Match" class="stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark hover:bg-brand-cardHover text-slate-300 border border-brand-border transition-all">
+                                    Big Match / Knockout
+                                </button>
+                            </div>
+
+                            <!-- Filter Status Pasaran -->
+                            <div class="flex items-center gap-1 bg-brand-dark p-1 rounded-xl border border-brand-border">
+                                <button onclick="setStatusFilter('all')" id="status-filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white transition-all">Semua</button>
+                                <button onclick="setStatusFilter('open')" id="status-filter-open" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-emerald-300 transition-all">Buka</button>
+                                <button onclick="setStatusFilter('locked')" id="status-filter-locked" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-rose-300 transition-all">Terkunci</button>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Cari Tim (8A - 8H) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-brand-border/70">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="team-search-input" oninput="renderMatches()" placeholder="Cari kelas atau tim (contoh: 8A, 8C, 8E, 8H, GOR)..." class="w-full bg-brand-dark border border-brand-border rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:border-brand-neon focus:outline-none">
+                                <button onclick="clearTeamSearch()" id="clear-search-btn" title="Hapus pencarian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-2 text-[11px] text-slate-400">
+                                <span id="matches-count-label" class="font-mono font-semibold text-slate-300">8 Pertandingan</span>
+                                <span>•</span>
+                                <span>Klik odds untuk rakit Parlay</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kartu Pertandingan Futsal Kelas 8A-8H -->
+                    <div id="matches-list" class="space-y-4">
+                        <!-- Dirender dinamis via JS -->
+                    </div>
+                </div>
+
+                <!-- VIEW 2: KLASEMEN MINI 8A–8H & ATURAN MAIN -->
+                <div id="view-standings" class="hidden space-y-5">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-border">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-ranking-star text-brand-gold"></i> Klasemen Mini Turnamen Futsal Kelas 8A–8H
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-0.5">Otomatis diperbarui saat Bandar mengesahkan skor resmi pertandingan.</p>
+                            </div>
+                            <button onclick="switchMainView('matches')" class="px-3 py-1.5 rounded-xl bg-brand-dark hover:bg-brand-cardHover border border-brand-border text-xs font-bold text-brand-neon transition-colors">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Pasaran
+                            </button>
+                        </div>
+
+                        <div id="full-standings-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Klasemen Grup A & Grup B dirender via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Panduan Aturan Mix Parlay & Single Bet -->
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-3">
+                        <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-book text-brand-neon"></i> Panduan Singkat Aturan Single Bet & Mix Parlay
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3.5 space-y-1">
+                                <div class="font-bold text-brand-neon">1. Pasaran 1X2</div>
+                                <p class="text-slate-400 leading-relaxed">Pilih Tim Tuan Rumah menang, Seri (Draw) di waktu normal, atau Tim Tamu menang.</p>
+                            </div>
+                            <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3.5 space-y-1">
+                                <div class="font-bold text-brand-gold">2. Over / Under & Voor Gol</div>
+                                <p class="text-slate-400 leading-relaxed">Total gol di atas/di bawah batas (mis. 4.5 / 5.5 gol) atau Handicap/Voor gol (-0.5, -1.5).</p>
+                            </div>
+                            <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3.5 space-y-1">
+                                <div class="font-bold text-sky-400">3. Sistem Mix Parlay</div>
+                                <p class="text-slate-400 leading-relaxed">Minimal 2 laga berbeda. Odds seluruh pilihan dikalikan; semua kaki wajib menang agar tiket cair.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: RIWAYAT TIKET SAYA -->
+                <div id="view-history" class="hidden space-y-4">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-border">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-receipt text-sky-400"></i> Riwayat Tiket — <span id="history-player-name" class="text-brand-neon">Bandar Gowok</span>
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-0.5">Pantau status tiket Single Bet & Mix Parlay milik akun aktif Anda.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 bg-brand-dark p-1 rounded-xl border border-brand-border">
+                                <button onclick="setHistoryFilter('ALL')" data-hfilter="ALL" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white">Semua</button>
+                                <button onclick="setHistoryFilter('PENDING')" data-hfilter="PENDING" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-300/80 hover:text-amber-300">Menunggu</button>
+                                <button onclick="setHistoryFilter('WON')" data-hfilter="WON" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-300/80 hover:text-emerald-300">Menang</button>
+                                <button onclick="setHistoryFilter('LOST')" data-hfilter="LOST" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-300/80 hover:text-rose-300">Kalah</button>
+                            </div>
+                        </div>
+
+                        <div id="history-list" class="space-y-3">
+                            <!-- Tiket dirender via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: PANEL BANDAR (Terkunci PIN Default 8888) -->
+                <div id="view-admin" class="hidden space-y-5">
+                    <!-- Header Panel Bandar -->
+                    <div class="bg-gradient-to-r from-brand-card via-[#221c12] to-brand-card border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-500/30 mb-1.5">
+                                <i class="fa-solid fa-crown"></i> Akses Eksklusif Bandar • Room <span id="admin-room-code-label" class="font-mono">GOWOK8</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Panel Kontrol & Buku Kas Bandar GowokParlay</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Kelola jadwal Kelas 8A–8H, buka/kunci pasaran, sahkan skor resmi, atur saldo pemain, dan pantau kas room.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="openRoomSyncModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-bold text-sky-300 flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-tower-broadcast"></i> Room & Sync
+                            </button>
+                            <button onclick="logoutBandar()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-lock"></i> Kunci Bandar
+                            </button>
+                            <button onclick="resetDefaultMatches()" class="px-3 py-2 rounded-xl bg-brand-dark hover:bg-slate-800 border border-brand-border text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Laga
+                            </button>
+                            <button onclick="resetAllStorageData()" class="px-3 py-2 rounded-xl bg-brand-dark hover:bg-rose-950/50 border border-rose-500/30 text-xs font-semibold text-rose-300 flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-trash"></i> Reset Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rekap / Buku Kas Bandar Live -->
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-border">
+                            <div>
+                                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-book-open-reader text-brand-gold"></i> Rekap & Buku Kas Bandar Live
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Ringkasan seluruh taruhan masuk dari pemain di room ini.</p>
+                            </div>
+                            <span id="ledger-total-tickets-badge" class="px-2.5 py-1 rounded-full bg-brand-dark border border-brand-border font-mono text-xs text-slate-300">0 Tiket Masuk</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3">
+                                <div class="text-[10px] uppercase font-bold text-slate-400">Total Taruhan Masuk</div>
+                                <div id="ledger-total-stake" class="font-mono font-extrabold text-sm sm:text-base text-white mt-1">Rp 0</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">Omzet poin virtual</div>
+                            </div>
+                            <div class="bg-brand-dark/80 border border-amber-500/25 rounded-xl p-3">
+                                <div class="text-[10px] uppercase font-bold text-amber-300">Potensi Bayar (Aktif)</div>
+                                <div id="ledger-pending-liability" class="font-mono font-extrabold text-sm sm:text-base text-amber-300 mt-1">Rp 0</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">Tiket belum selesai</div>
+                            </div>
+                            <div class="bg-brand-dark/80 border border-rose-500/25 rounded-xl p-3">
+                                <div class="text-[10px] uppercase font-bold text-rose-300">Hadiah Dibayar (Menang)</div>
+                                <div id="ledger-total-payout" class="font-mono font-extrabold text-sm sm:text-base text-rose-300 mt-1">Rp 0</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">Tiket tembus/menang</div>
+                            </div>
+                            <div class="bg-brand-dark/80 border border-emerald-500/25 rounded-xl p-3">
+                                <div class="text-[10px] uppercase font-bold text-emerald-300">Posisi Kas Bandar</div>
+                                <div id="ledger-net-position" class="font-mono font-extrabold text-sm sm:text-base text-emerald-400 mt-1">Rp 0</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">Taruhan selesai − Bayar</div>
+                            </div>
+                        </div>
+
+                        <div id="admin-all-tickets-ledger" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Akun Pemain & Saldo (Khusus Bandar) -->
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-border">
+                            <div>
+                                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-users-gear text-brand-neon"></i> Manajemen Akun Pemain & Saldo Virtual
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Tambah pemain baru, top-up poin virtual, atau reset saldo ke Rp 1.000.000.</p>
+                            </div>
+                            <span id="admin-players-count-badge" class="px-2.5 py-1 rounded-full bg-brand-dark border border-brand-border font-mono text-xs text-slate-300">4 Pemain</span>
+                        </div>
+
+                        <form onsubmit="handleAdminAddPlayer(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-brand-dark/70 p-3.5 rounded-xl border border-brand-border/80">
+                            <div class="sm:col-span-6">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nama Pemain / Kelas</label>
+                                <input type="text" id="admin-new-player-name" maxlength="24" placeholder="Contoh: Raka 8D" required class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Saldo Awal</label>
+                                <input type="number" id="admin-new-player-balance" min="10000" step="10000" value="1000000" required class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 font-mono text-xs text-brand-gold focus:border-brand-neon focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-3 flex items-end">
+                                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-brand-green hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                                    <i class="fa-solid fa-user-plus"></i> Tambah Pemain
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="admin-players-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah / Edit Pertandingan Futsal Kelas 8A-8H -->
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-brand-border">
+                            <h3 id="admin-form-title" class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-brand-neon"></i> Tambah Pertandingan Baru (8A–8H)
+                            </h3>
+                            <button type="button" id="cancel-edit-btn" onclick="cancelEditMatch()" class="hidden px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+                                Batal Edit
+                            </button>
+                        </div>
+
+                        <form id="admin-match-form" onsubmit="handleMatchFormSubmit(event)" class="space-y-4">
+                            <input type="hidden" id="edit-match-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Babak Turnamen</label>
+                                    <select id="match-stage" class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                                        <option value="Grup A">Grup A (8A–8D)</option>
+                                        <option value="Grup B">Grup B (8E–8H)</option>
+                                        <option value="Big Match">Big Match / Knockout</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Jadwal / Kick-off</label>
+                                    <input type="text" id="match-time" required placeholder="Contoh: Kamis • 14:00 WIB" class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Lokasi / Lapangan</label>
+                                    <input type="text" id="match-venue" required placeholder="Contoh: GOR Sekolah Lap. 1" class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-brand-dark/60 border border-brand-border rounded-xl p-3 space-y-2">
+                                    <label class="block text-[11px] font-bold text-brand-neon uppercase">Tim Tuan Rumah (Home)</label>
+                                    <select id="home-team-select" onchange="toggleCustomTeamInput('home')" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                                        <option value="Kelas 8A">Kelas 8A</option>
+                                        <option value="Kelas 8B">Kelas 8B</option>
+                                        <option value="Kelas 8C">Kelas 8C</option>
+                                        <option value="Kelas 8D">Kelas 8D</option>
+                                        <option value="Kelas 8E">Kelas 8E</option>
+                                        <option value="Kelas 8F">Kelas 8F</option>
+                                        <option value="Kelas 8G">Kelas 8G</option>
+                                        <option value="Kelas 8H">Kelas 8H</option>
+                                        <option value="__custom__">Ketik Nama Tim Bebas...</option>
+                                    </select>
+                                    <input type="text" id="home-team-custom" placeholder="Nama tim home bebas..." class="hidden w-full bg-brand-card border border-brand-neon/50 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                                </div>
+
+                                <div class="bg-brand-dark/60 border border-brand-border rounded-xl p-3 space-y-2">
+                                    <label class="block text-[11px] font-bold text-brand-gold uppercase">Tim Lawan (Away)</label>
+                                    <select id="away-team-select" onchange="toggleCustomTeamInput('away')" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-neon focus:outline-none">
+                                        <option value="Kelas 8A">Kelas 8A</option>
+                                        <option value="Kelas 8B" selected>Kelas 8B</option>
+                                        <option value="Kelas 8C">Kelas 8C</option>
+                                        <option value="Kelas 8D">Kelas 8D</option>
+                                        <option value="Kelas 8E">Kelas 8E</option>
+                                        <option value="Kelas 8F">Kelas 8F</option>
+                                        <option value="Kelas 8G">Kelas 8G</option>
+                                        <option value="Kelas 8H">Kelas 8H</option>
+                                        <option value="__custom__">Ketik Nama Tim Bebas...</option>
+                                    </select>
+                                    <input type="text" id="away-team-custom" placeholder="Nama tim away bebas..." class="hidden w-full bg-brand-card border border-brand-gold/50 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Odds 1X2, Over/Under & Voor Gol -->
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">1X2 Home</label>
+                                    <input type="number" id="odd-1x2-home" step="0.01" min="1.05" value="1.85" required class="w-full bg-brand-dark border border-brand-border rounded-xl px-2.5 py-2 font-mono text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">1X2 Seri (X)</label>
+                                    <input type="number" id="odd-1x2-draw" step="0.01" min="1.05" value="3.30" required class="w-full bg-brand-dark border border-brand-border rounded-xl px-2.5 py-2 font-mono text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">1X2 Away</label>
+                                    <input type="number" id="odd-1x2-away" step="0.01" min="1.05" value="2.10" required class="w-full bg-brand-dark border border-brand-border rounded-xl px-2.5 py-2 font-mono text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">O/U 4.5 (Over/Under)</label>
+                                    <div class="flex gap-1">
+                                        <input type="number" id="odd-ou45-over" step="0.01" min="1.05" value="1.80" required class="w-1/2 bg-brand-dark border border-brand-border rounded-xl px-2 py-2 font-mono text-xs text-white">
+                                        <input type="number" id="odd-ou45-under" step="0.01" min="1.05" value="1.95" required class="w-1/2 bg-brand-dark border border-brand-border rounded-xl px-2 py-2 font-mono text-xs text-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Voor -0.5/+0.5</label>
+                                    <div class="flex gap-1">
+                                        <input type="number" id="odd-hc05-home" step="0.01" min="1.05" value="1.82" required class="w-1/2 bg-brand-dark border border-brand-border rounded-xl px-2 py-2 font-mono text-xs text-white">
+                                        <input type="number" id="odd-hc05-away" step="0.01" min="1.05" value="1.96" required class="w-1/2 bg-brand-dark border border-brand-border rounded-xl px-2 py-2 font-mono text-xs text-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="submit-match-btn" class="px-5 py-2.5 rounded-xl bg-brand-green hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pertandingan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Pertandingan & Input Skor Resmi Bandar -->
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4">
+                        <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-brand-gold"></i> Kelola Status Pasaran & Sahkan Skor Resmi
+                        </h3>
+                        <div id="admin-matches-list" class="space-y-3">
+                        </div>
+                    </div>
+
+                    <!-- Keamanan PIN Bandar & Backup/Restore JSON -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-3">
+                            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                                <i class="fa-solid fa-key text-amber-400"></i> Ganti PIN Keamanan Bandar
+                            </h3>
+                            <form onsubmit="handleChangeBandarPin(event)" class="space-y-2.5">
+                                <input type="password" id="new-bandar-pin" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="PIN baru (4–6 angka, mis. 1234)" required class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2 font-mono text-xs text-white focus:border-amber-400 focus:outline-none">
+                                <input type="password" id="confirm-bandar-pin" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Ulangi PIN baru" required class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2 font-mono text-xs text-white focus:border-amber-400 focus:outline-none">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-colors">
+                                    Simpan PIN Bandar
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-3">
+                            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-code text-sky-400"></i> Backup & Restore Data JSON
+                            </h3>
+                            <p class="text-xs text-slate-400">Salin atau tempel data JSON lengkap (jadwal, pemain, saldo, dan tiket) untuk cadangan atau pindah perangkat.</p>
+                            <textarea id="json-backup-area" rows="3" placeholder="Klik Ekspor JSON atau tempelkan JSON cadangan di sini..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-2.5 font-mono text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"></textarea>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="exportJsonData()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-bold text-sky-300">
+                                    <i class="fa-solid fa-download mr-1"></i> Ekspor JSON
+                                </button>
+                                <button type="button" onclick="importJsonData()" class="px-3 py-1.5 rounded-xl bg-brand-green/20 hover:bg-brand-green/30 border border-brand-green/40 text-xs font-bold text-brand-neon">
+                                    <i class="fa-solid fa-upload mr-1"></i> Impor JSON
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Aktivitas & Taruhan Terbaru di Room (Selalu Tampil di Bawah Konten Kiri agar Tidak Kosong) -->
+                <section class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-brand-border">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wave-square text-brand-neon"></i> Feed Aktivitas & Taruhan Terbaru Room
+                        </h3>
+                        <span id="feed-room-label" class="font-mono text-[11px] text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/25">Room GOWOK8</span>
+                    </div>
+                    <div id="room-activity-feed" class="space-y-2">
+                        <!-- Feed aktivitas terbaru dirender via JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- KOLOM KANAN (4 Kolom Desktop): SLIP PARLAY & TAB TIKET SAYA -->
+            <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+                <div id="desktop-betslip-wrapper" class="bg-brand-card border border-brand-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100vh-7rem)]">
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Floating Bar & Drawer Slip Taruhan untuk Mobile -->
+    <div id="mobile-slip-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-card/95 backdrop-blur-xl border-t border-brand-neon/30 px-4 py-2.5 flex items-center justify-between gap-3 shadow-2xl">
+        <button onclick="toggleMobileSlip(true)" class="flex items-center gap-2.5 text-left">
+            <span id="mobile-slip-count" class="w-7 h-7 rounded-xl bg-brand-green text-slate-950 font-mono font-black text-xs flex items-center justify-center">0</span>
+            <div>
+                <div class="text-xs font-extrabold text-white leading-none">Slip Taruhan & Tiket</div>
+                <div id="mobile-slip-odds" class="text-[11px] font-mono text-brand-neon mt-0.5">Total Odds: 0.00x</div>
+            </div>
+        </button>
+        <button onclick="toggleMobileSlip(true)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-green to-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20">
+            Buka Slip
+        </button>
+    </div>
+
+    <div id="mobile-slip-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleMobileSlip(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div id="mobile-betslip-wrapper" class="relative ml-auto w-full max-w-md h-full bg-brand-card border-l border-brand-border flex flex-col overflow-hidden">
+        </div>
+    </div>
+
+    <!-- Modal Login PIN Bandar -->
+    <div id="bandar-pin-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeBandarPinModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-sm bg-brand-card border border-amber-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
+            <button onclick="closeBandarPinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-brand-dark hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-white">Autentikasi PIN Bandar</h3>
+                <p class="text-xs text-slate-400 mt-1">Masukkan PIN Bandar untuk membuka Panel Kontrol, mengesahkan skor, dan mengatur saldo pemain. (PIN awal: <span class="font-mono text-amber-300">8888</span>)</p>
+            </div>
+            <form onsubmit="verifyBandarPin(event)" class="space-y-3">
+                <input type="password" id="bandar-pin-input" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="••••" required class="w-full bg-brand-dark border border-brand-border rounded-2xl px-4 py-3 text-center font-mono text-xl tracking-[0.5em] text-amber-300 focus:border-amber-400 focus:outline-none">
+                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-brand-goldBright text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20">
+                    Buka Panel Bandar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sinkronisasi Online & Room Bandar -->
+    <div id="room-sync-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeRoomSyncModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xl bg-brand-card border border-sky-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeRoomSyncModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-brand-dark hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20 text-xl">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-lg font-extrabold text-white">Sinkronisasi Online & Room Bandar</h3>
+                        <span id="modal-sync-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Mode Demo / Lokal (BroadcastChannel)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">Bagikan <strong>Kode Room</strong> ke teman-teman agar mereka bisa join dari HP masing-masing & memasang taruhan ke akun Bandar Anda.</p>
+                </div>
+            </div>
+
+            <!-- Kode Room & Join Pemain Baru -->
+            <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-5">
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kode Room Turnamen</label>
+                        <input type="text" id="sync-room-code-input" maxlength="16" placeholder="GOWOK8" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 font-mono font-extrabold text-sm uppercase text-sky-300 focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-7 flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="applyRoomCode()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-link"></i> Gabung / Pakai Room
+                        </button>
+                        <button type="button" onclick="copyRoomInviteText()" class="px-3 py-2 rounded-xl bg-brand-card hover:bg-slate-800 border border-brand-border text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-copy"></i> Salin Undangan
+                        </button>
+                    </div>
+                </div>
+
+                <form onsubmit="handleFriendJoinRoom(event)" class="pt-3 border-t border-brand-border/70 flex flex-wrap items-center gap-2">
+                    <input type="text" id="friend-join-name" maxlength="24" placeholder="Nama kamu di HP ini (mis. Bagas 8B)" required class="flex-1 min-w-[180px] bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-green focus:outline-none">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-green hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-user-plus"></i> Daftar & Main di Room
+                    </button>
+                </form>
+            </div>
+
+            <!-- Konfigurasi Firebase Realtime Database -->
+            <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-fire text-amber-400"></i> Firebase Realtime Database (Online Lintas HP)
+                        </h4>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Isi config Firebase RTDB agar tersinkron lintas HP/jaringan. Tanpa config, otomatis memakai <strong>BroadcastChannel & localStorage</strong>.</p>
+                    </div>
+                    <button type="button" onclick="fillSampleFirebaseHint()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-300 shrink-0">
+                        Panduan Cepat
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">Database URL (Wajib untuk RTDB)</label>
+                        <input type="url" id="firebase-db-url-input" placeholder="https://nama-proyek-default-rtdb.firebaseio.com" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 font-mono text-xs text-emerald-300 focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">API Key (Opsional)</label>
+                        <input type="text" id="firebase-api-key-input" placeholder="AIzaSy..." class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 font-mono text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Atau Tempelkan Objek Config JSON Firebase Lengkap (Opsional)</label>
+                    <textarea id="firebase-full-config-input" rows="2" placeholder='{"apiKey":"...","databaseURL":"https://...firebaseio.com","projectId":"..."}' class="w-full bg-brand-card border border-brand-border rounded-xl p-2.5 font-mono text-[11px] text-sky-200 focus:border-sky-400 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span id="firebase-live-detail" class="text-[11px] text-slate-400">Status: Mode Demo / Lokal aktif.</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="disconnectFirebaseToFallback()" class="px-3 py-1.5 rounded-xl bg-brand-card hover:bg-slate-800 border border-brand-border text-xs font-semibold text-slate-300 transition-colors">
+                            Mode Demo Lokal
+                        </button>
+                        <button type="button" onclick="connectFirebaseRealtime()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-plug"></i> Hubungkan Firebase RTDB
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Disclaimer -->
+    <footer class="border-t border-brand-border bg-brand-card/50 py-5 px-4 text-center text-xs text-slate-400 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+                <span class="font-bold text-slate-200">GowokParlay</span> • Simulasi olahraga & Mix Parlay futsal antarkelas <strong>8A–8H</strong> menggunakan poin/saldo virtual (bukan perjudian uang asli).
+            </div>
+            <div class="font-mono text-[11px] text-slate-500">
+                Room: <span id="footer-room-code" class="text-sky-400">GOWOK8</span> • PIN Bandar Awal: <span class="text-amber-400/90">8888</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const INITIAL_BALANCE = 1000000;
+
+        const DEFAULT_PLAYERS = [
+            { id: 'p-bandar', name: 'Bandar Gowok', role: 'Bandar', balance: 1000000 },
+            { id: 'p-alif-8a', name: 'Alif (8A)', role: 'Pemain', balance: 1000000 },
+            { id: 'p-bagas-8b', name: 'Bagas (8B)', role: 'Pemain', balance: 1000000 },
+            { id: 'p-dimas-8e', name: 'Dimas (8E)', role: 'Pemain', balance: 1000000 }
+        ];
+
+        const DEFAULT_MATCHES_DATA = [
+            {
+                id: 'm-8a-8b',
+                stage: 'Grup A',
+                time: 'Selasa • 13:15 WIB',
+                venue: 'GOR Utama Lap. A',
+                note: 'Laga pembuka Grup A • 8A belum terkalahkan di uji coba, 8B tajam di serangan balik.',
+                homeTeam: 'Kelas 8A',
+                awayTeam: 'Kelas 8B',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.82, draw: 3.35, away: 2.15 },
+                    'ou45': { over: 1.78, under: 1.98 },
+                    'ou55': { over: 2.25, under: 1.60 },
+                    'hc05': { home: 1.76, away: 2.02 },
+                    'hc15': { home: 2.65, away: 1.42 }
+                }
+            },
+            {
+                id: 'm-8c-8d',
+                stage: 'Grup A',
+                time: 'Selasa • 14:00 WIB',
+                venue: 'GOR Utama Lap. A',
+                note: 'Derby tetangga ruang kelas • 8C dikenal rapat di lini belakang, 8D punya kiper refleks cepat.',
+                homeTeam: 'Kelas 8C',
+                awayTeam: 'Kelas 8D',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 2.05, draw: 3.20, away: 2.20 },
+                    'ou45': { over: 1.85, under: 1.90 },
+                    'ou55': { over: 2.35, under: 1.55 },
+                    'hc05': { home: 1.95, away: 1.82 },
+                    'hc15': { home: 2.95, away: 1.36 }
+                }
+            },
+            {
+                id: 'm-8a-8c',
+                stage: 'Grup A',
+                time: 'Rabu • 13:15 WIB',
+                venue: 'Lapangan Futsal Indoor 1',
+                note: 'Ujian konsistensi 8A menghadapi pressing tinggi skuad 8C.',
+                homeTeam: 'Kelas 8A',
+                awayTeam: 'Kelas 8C',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.68, draw: 3.50, away: 2.55 },
+                    'ou45': { over: 1.72, under: 2.06 },
+                    'ou55': { over: 2.10, under: 1.68 },
+                    'hc05': { home: 1.65, away: 2.18 },
+                    'hc15': { home: 2.38, away: 1.52 }
+                }
+            },
+            {
+                id: 'm-8b-8d',
+                stage: 'Grup A',
+                time: 'Rabu • 14:00 WIB',
+                venue: 'Lapangan Futsal Indoor 1',
+                note: 'Duel penentu posisi papan atas Grup A antara 8B dan 8D.',
+                homeTeam: 'Kelas 8B',
+                awayTeam: 'Kelas 8D',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.90, draw: 3.25, away: 2.30 },
+                    'ou45': { over: 1.88, under: 1.88 },
+                    'ou55': { over: 2.40, under: 1.53 },
+                    'hc05': { home: 1.84, away: 1.92 },
+                    'hc15': { home: 2.75, away: 1.40 }
+                }
+            },
+            {
+                id: 'm-8e-8f',
+                stage: 'Grup B',
+                time: 'Kamis • 13:15 WIB',
+                venue: 'GOR Utama Lap. B',
+                note: 'Pembuka Grup B • 8E bertumpu pada pivot bertenaga, 8F mengandalkan transisi cepat.',
+                homeTeam: 'Kelas 8E',
+                awayTeam: 'Kelas 8F',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.78, draw: 3.40, away: 2.25 },
+                    'ou45': { over: 1.75, under: 2.02 },
+                    'ou55': { over: 2.20, under: 1.62 },
+                    'hc05': { home: 1.74, away: 2.05 },
+                    'hc15': { home: 2.55, away: 1.46 }
+                }
+            },
+            {
+                id: 'm-8g-8h',
+                stage: 'Grup B',
+                time: 'Kamis • 14:00 WIB',
+                venue: 'GOR Utama Lap. B',
+                note: 'Pertarungan seru 8G melawan 8H yang sama-sama rajin mencetak gol cepat.',
+                homeTeam: 'Kelas 8G',
+                awayTeam: 'Kelas 8H',
+                status: 'OPEN',
+                    result: null,
+                odds: {
+                    '1x2': { home: 2.12, draw: 3.15, away: 1.96 },
+                    'ou45': { over: 1.68, under: 2.12 },
+                    'ou55': { over: 2.05, under: 1.72 },
+                    'hc05': { home: 2.04, away: 1.75 },
+                    'hc15': { home: 3.10, away: 1.33 }
+                }
+            },
+            {
+                id: 'm-8e-8g',
+                stage: 'Grup B',
+                time: 'Jumat • 13:15 WIB',
+                venue: 'Lapangan Futsal Indoor 2',
+                note: 'Laga krusial Grup B • Adu taktik pelatih kelas antara 8E dan 8G.',
+                homeTeam: 'Kelas 8E',
+                awayTeam: 'Kelas 8G',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.86, draw: 3.30, away: 2.15 },
+                    'ou45': { over: 1.82, under: 1.94 },
+                    'ou55': { over: 2.30, under: 1.58 },
+                    'hc05': { home: 1.80, away: 1.98 },
+                    'hc15': { home: 2.68, away: 1.41 }
+                }
+            },
+            {
+                id: 'm-8f-8h',
+                stage: 'Big Match',
+                time: 'Sabtu • 09:30 WIB',
+                venue: 'GOR Utama Arena',
+                note: 'Big Match akhir pekan • 8F vs 8H diprediksi berlangsung terbuka dengan hujan gol.',
+                homeTeam: 'Kelas 8F',
+                awayTeam: 'Kelas 8H',
+                status: 'OPEN',
+                result: null,
+                odds: {
+                    '1x2': { home: 1.98, draw: 3.25, away: 1.98 },
+                    'ou45': { over: 1.64, under: 2.18 },
+                    'ou55': { over: 1.95, under: 1.80 },
+                    'hc05': { home: 1.92, away: 1.85 },
+                    'hc15': { home: 2.88, away: 1.37 }
+                }
+            }
+        ];
+
+        const DEFAULT_SAMPLE_TICKETS = [
+            {
+                id: 'GP-801',
+                playerId: 'p-alif-8a',
+                playerName: 'Alif (8A)',
+                timestamp: 'Hari ini • 10:15 WIB',
+                type: 'PARLAY',
+                stake: 100000,
+                totalOdds: 3.14,
+                potentialWin: 314000,
+                status: 'PENDING',
+                legs: [
+                    {
+                        matchId: 'm-8a-8b',
+                        matchTitle: 'Kelas 8A vs Kelas 8B',
+                        marketKey: '1x2',
+                        marketName: '1X2 (Hasil Akhir)',
+                        pickKey: 'home',
+                        selectionLabel: 'Kelas 8A Menang',
+                        odds: 1.82,
+                        status: 'PENDING'
+                    },
+                    {
+                        matchId: 'm-8e-8f',
+                        matchTitle: 'Kelas 8E vs Kelas 8F',
+                        marketKey: 'ou45',
+                        marketName: 'Over / Under 4.5 Gol',
+                        pickKey: 'over',
+                        selectionLabel: 'Over 4.5 Gol',
+                        odds: 1.75,
+                        status: 'PENDING'
+                    }
+                ]
+            },
+            {
+                id: 'GP-802',
+                playerId: 'p-bagas-8b',
+                playerName: 'Bagas (8B)',
+                timestamp: 'Hari ini • 10:40 WIB',
+                type: 'SINGLE',
+                stake: 75000,
+                totalOdds: 2.15,
+                potentialWin: 161250,
+                status: 'PENDING',
+                legs: [
+                    {
+                        matchId: 'm-8a-8b',
+                        matchTitle: 'Kelas 8A vs Kelas 8B',
+                        marketKey: '1x2',
+                        marketName: '1X2 (Hasil Akhir)',
+                        pickKey: 'away',
+                        selectionLabel: 'Kelas 8B Menang',
+                        odds: 2.15,
+                        status: 'PENDING'
+                    }
+                ]
+            },
+            {
+                id: 'GP-803',
+                playerId: 'p-dimas-8e',
+                playerName: 'Dimas (8E)',
+                timestamp: 'Hari ini • 11:05 WIB',
+                type: 'PARLAY',
+                stake: 50000,
+                totalOdds: 3.48,
+                potentialWin: 174000,
+                status: 'PENDING',
+                legs: [
+                    {
+                        matchId: 'm-8g-8h',
+                        matchTitle: 'Kelas 8G vs Kelas 8H',
+                        marketKey: 'ou45',
+                        marketName: 'Over / Under 4.5 Gol',
+                        pickKey: 'over',
+                        selectionLabel: 'Over 4.5 Gol',
+                        odds: 1.68,
+                        status: 'PENDING'
+                    },
+                    {
+                        matchId: 'm-8f-8h',
+                        matchTitle: 'Kelas 8F vs Kelas 8H',
+                        marketKey: 'hc05',
+                        marketName: 'Voor Gol (-0.5 / +0.5)',
+                        pickKey: 'away',
+                        selectionLabel: 'Kelas 8H (+0.5)',
+                        odds: 1.85,
+                        status: 'PENDING'
+                    }
+                ]
+            }
+        ];
+
+        let MATCHES_DATA = JSON.parse(JSON.stringify(DEFAULT_MATCHES_DATA));
+
+        let state = {
+            players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+            activePlayerId: 'p-bandar',
+            selectedStage: 'all',
+            statusFilter: 'all',
+            historyFilter: 'ALL',
+            slipTab: 'slip', // 'slip' | 'tickets'
+            betSlip: [],
+            stake: 50000,
+            betHistory: JSON.parse(JSON.stringify(DEFAULT_SAMPLE_TICKETS)),
+            isMobileSlipOpen: false,
+            bandarPin: '8888',
+            isBandarAuthenticated: false,
+            roomCode: 'GOWOK8',
+            firebaseConfig: {
+                databaseURL: '',
+                apiKey: '',
+                projectId: ''
+            },
+            syncMode: 'LOCAL_BROADCAST'
+        };
+
+        let broadcastChannel = null;
+        let firebasePollerTimer = null;
+        let isApplyingRemoteState = false;
+        let lastRemoteRevision = 0;
+        let localRevision = 1;
+        let pendingBandarTargetView = 'admin';
+
+        function getActivePlayer() {
+            let player = state.players.find(p => p.id === state.activePlayerId);
+            if (!player) {
+                if (state.players.length === 0) {
+                    state.players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+                }
+                player = state.players[0];
+                state.activePlayerId = player.id;
+            }
+            return player;
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Math.round(Number(amount || 0)).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-slate-900/95 border-sky-500/50 text-sky-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-xmark text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-sky-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-2.5 text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm shrink-0"></i>
+                <span class="leading-relaxed">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function getRoomStorageKey(suffix) {
+            return `gowokparlay_${state.roomCode}_${suffix}`;
+        }
+
+        function buildRoomSharedSnapshot() {
+            return {
+                revision: localRevision,
+                updatedAt: Date.now(),
+                roomCode: state.roomCode,
+                players: state.players,
+                matches: MATCHES_DATA,
+                betHistory: state.betHistory,
+                bandarPin: state.bandarPin
+            };
+        }
+
+        function applySharedSnapshot(snapshot) {
+            if (!snapshot || typeof snapshot !== 'object') return;
+            const incomingRev = Number(snapshot.revision || 0);
+            if (incomingRev > 0 && incomingRev < lastRemoteRevision) return;
+
+            isApplyingRemoteState = true;
+            try {
+                if (Array.isArray(snapshot.players) && snapshot.players.length > 0) {
+                    state.players = snapshot.players;
+                    if (!state.players.some(p => p.id === state.activePlayerId)) {
+                        state.activePlayerId = state.players[0].id;
+                    }
+                }
+                if (Array.isArray(snapshot.matches) && snapshot.matches.length > 0) {
+                    MATCHES_DATA = snapshot.matches;
+                }
+                if (Array.isArray(snapshot.betHistory)) {
+                    state.betHistory = snapshot.betHistory;
+                }
+                if (snapshot.bandarPin && /^\d{4,6}$/.test(String(snapshot.bandarPin))) {
+                    state.bandarPin = String(snapshot.bandarPin);
+                }
+                if (incomingRev > 0) {
+                    lastRemoteRevision = incomingRev;
+                    localRevision = Math.max(localRevision, incomingRev);
+                }
+
+                localStorage.setItem(getRoomStorageKey('players'), JSON.stringify(state.players));
+                localStorage.setItem(getRoomStorageKey('history'), JSON.stringify(state.betHistory));
+                localStorage.setItem(getRoomStorageKey('matches'), JSON.stringify(MATCHES_DATA));
+                localStorage.setItem(getRoomStorageKey('bandar_pin'), state.bandarPin);
+
+                updateUI();
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+
+        function setupBroadcastChannel() {
+            if (broadcastChannel) {
+                try { broadcastChannel.close(); } catch (e) {}
+                broadcastChannel = null;
+            }
+            if (typeof BroadcastChannel !== 'undefined') {
+                broadcastChannel = new BroadcastChannel(`gowokparlay_room_${state.roomCode}`);
+                broadcastChannel.onmessage = (event) => {
+                    const msg = event.data;
+                    if (msg && msg.type === 'ROOM_SYNC' && msg.payload) {
+                        applySharedSnapshot(msg.payload);
+                    }
+                };
+            }
+        }
+
+        function getCleanFirebaseRtdbBaseUrl() {
+            const rawUrl = String(state.firebaseConfig?.databaseURL || '').trim().replace(/\/+$/, '');
+            if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return '';
+            return rawUrl;
+        }
+
+        async function pushStateToFirebaseIfConnected() {
+            const baseUrl = getCleanFirebaseRtdbBaseUrl();
+            if (!baseUrl) return;
+            const endpoint = `${baseUrl}/gowokparlay_rooms/${encodeURIComponent(state.roomCode)}.json`;
+            const authQuery = state.firebaseConfig?.apiKey ? `?auth=${encodeURIComponent(state.firebaseConfig.apiKey)}` : '';
+            try {
+                const resp = await fetch(`${endpoint}${authQuery}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(buildRoomSharedSnapshot())
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                updateSyncIndicatorUI(true, 'Firebase RTDB Terhubung');
+            } catch (err) {
+                updateSyncIndicatorUI(false, 'Fallback Lokal (Cek Aturan RTDB)');
+            }
+        }
+
+        async function pullStateFromFirebaseOnce() {
+            const baseUrl = getCleanFirebaseRtdbBaseUrl();
+            if (!baseUrl) return;
+            const endpoint = `${baseUrl}/gowokparlay_rooms/${encodeURIComponent(state.roomCode)}.json`;
+            const authQuery = state.firebaseConfig?.apiKey ? `?auth=${encodeURIComponent(state.firebaseConfig.apiKey)}` : '';
+            try {
+                const resp = await fetch(`${endpoint}${authQuery}`, { cache: 'no-store' });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                updateSyncIndicatorUI(true, 'Firebase RTDB Live');
+                if (data && typeof data === 'object' && Number(data.revision || 0) > localRevision) {
+                    applySharedSnapshot(data);
+                }
+            } catch (err) {
+                updateSyncIndicatorUI(false, 'Mode Demo Lokal (RTDB Offline)');
+            }
+        }
+
+        function startFirebasePolling() {
+            if (firebasePollerTimer) {
+                clearInterval(firebasePollerTimer);
+                firebasePollerTimer = null;
+            }
+            if (!getCleanFirebaseRtdbBaseUrl()) {
+                state.syncMode = 'LOCAL_BROADCAST';
+                updateSyncIndicatorUI(false, 'Mode Demo / Lokal');
+                return;
+            }
+            state.syncMode = 'FIREBASE_RTDB';
+            pullStateFromFirebaseOnce();
+            firebasePollerTimer = setInterval(pullStateFromFirebaseOnce, 2500);
+        }
+
+        function updateSyncIndicatorUI(isFirebaseLive, detailText = '') {
+            const dot = document.getElementById('sync-status-dot');
+            const roomCodeEl = document.getElementById('header-room-code');
+            const heroRoomEl = document.getElementById('hero-room-badge');
+            const footerRoomEl = document.getElementById('footer-room-code');
+            const feedRoomEl = document.getElementById('feed-room-label');
+            const modeEl = document.getElementById('header-sync-mode');
+            const modalBadge = document.getElementById('modal-sync-badge');
+            const detailEl = document.getElementById('firebase-live-detail');
+            const adminRoomEl = document.getElementById('admin-room-code-label');
+
+            if (roomCodeEl) roomCodeEl.textContent = state.roomCode;
+            if (heroRoomEl) heroRoomEl.textContent = state.roomCode;
+            if (footerRoomEl) footerRoomEl.textContent = state.roomCode;
+            if (feedRoomEl) feedRoomEl.textContent = `Room ${state.roomCode}`;
+            if (adminRoomEl) adminRoomEl.textContent = state.roomCode;
+
+            if (isFirebaseLive && getCleanFirebaseRtdbBaseUrl()) {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                if (modeEl) {
+                    modeEl.textContent = 'RTDB Online';
+                    modeEl.className = 'hidden sm:inline-block px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
+                }
+                if (modalBadge) {
+                    modalBadge.textContent = `Firebase RTDB Aktif • Room ${state.roomCode}`;
+                    modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                }
+            } else {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                if (modeEl) {
+                    modeEl.textContent = 'Demo/Lokal';
+                    modeEl.className = 'hidden sm:inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold';
+                }
+                if (modalBadge) {
+                    modalBadge.textContent = `Mode Demo / Lokal (BroadcastChannel) • Room ${state.roomCode}`;
+                    modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                }
+            }
+            if (detailEl && detailText) detailEl.textContent = `Status: ${detailText}`;
+        }
+
+        function openRoomSyncModal() {
+            const modal = document.getElementById('room-sync-modal');
+            document.getElementById('sync-room-code-input').value = state.roomCode;
+            document.getElementById('firebase-db-url-input').value = state.firebaseConfig?.databaseURL || '';
+            document.getElementById('firebase-api-key-input').value = state.firebaseConfig?.apiKey || '';
+            modal.classList.remove('hidden');
+        }
+
+        function closeRoomSyncModal() {
+            document.getElementById('room-sync-modal').classList.add('hidden');
+        }
+
+        function applyRoomCode() {
+            const input = document.getElementById('sync-room-code-input');
+            const cleanCode = String(input?.value || '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, '')
+                .slice(0, 16) || 'GOWOK8';
+
+            state.roomCode = cleanCode;
+            state.betSlip = [];
+            localStorage.setItem('gowokparlay_room_code', state.roomCode);
+
+            setupBroadcastChannel();
+            loadRoomDataFromStorage();
+            startFirebasePolling();
+            updateUI();
+            showToast(`Masuk ke Room ${state.roomCode}!`, 'success');
+        }
+
+        function copyRoomInviteText() {
+            const infoText = `Gabung GowokParlay Futsal Kelas 8A–8H!\nKode Room: ${state.roomCode}\nBuka GowokParlay -> klik Room "${state.roomCode}" -> masukkan namamu dan pasang taruhan!`;
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = infoText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                tempInput.remove();
+                showToast(`Info undangan Room ${state.roomCode} disalin!`, 'success');
+            } catch (e) {
+                showToast(`Kode Room: ${state.roomCode}`, 'info');
+            }
+        }
+
+        function handleFriendJoinRoom(e) {
+            e.preventDefault();
+            const input = document.getElementById('friend-join-name');
+            const created = createPlayerAccount(input.value, INITIAL_BALANCE);
+            if (!created) return;
+
+            input.value = '';
+            state.activePlayerId = created.id;
+            state.betSlip = [];
+            saveState();
+            updateUI();
+            closeRoomSyncModal();
+            showToast(`Akun "${created.name}" siap main di Room ${state.roomCode}!`, 'success');
+        }
+
+        function fillSampleFirebaseHint() {
+            showToast('Buka console.firebase.google.com -> Realtime Database -> salin Database URL (https://...firebaseio.com) lalu klik Hubungkan.', 'info');
+        }
+
+        function connectFirebaseRealtime() {
+            let dbUrl = String(document.getElementById('firebase-db-url-input')?.value || '').trim();
+            let apiKey = String(document.getElementById('firebase-api-key-input')?.value || '').trim();
+            let projectId = '';
+
+            const rawJson = String(document.getElementById('firebase-full-config-input')?.value || '').trim();
+            if (rawJson) {
+                try {
+                    const parsed = JSON.parse(rawJson);
+                    if (parsed.databaseURL) dbUrl = String(parsed.databaseURL).trim();
+                    if (parsed.apiKey) apiKey = String(parsed.apiKey).trim();
+                    if (parsed.projectId) projectId = String(parsed.projectId).trim();
+                } catch (err) {
+                    showToast('Format JSON config Firebase tidak valid!', 'error');
+                    return;
+                }
+            }
+
+            if (!dbUrl || !/^https?:\/\//i.test(dbUrl)) {
+                showToast('Masukkan Database URL Firebase yang valid (https://...).', 'warning');
+                return;
+            }
+
+            state.firebaseConfig = { databaseURL: dbUrl.replace(/\/+$/, ''), apiKey, projectId };
+            localStorage.setItem('gowokparlay_firebase_config', JSON.stringify(state.firebaseConfig));
+            localRevision += 1;
+            startFirebasePolling();
+            pushStateToFirebaseIfConnected();
+            showToast(`Menghubungkan ke Firebase RTDB untuk Room ${state.roomCode}...`, 'info');
+        }
+
+        function disconnectFirebaseToFallback() {
+            state.firebaseConfig = { databaseURL: '', apiKey: '', projectId: '' };
+            localStorage.removeItem('gowokparlay_firebase_config');
+            if (firebasePollerTimer) {
+                clearInterval(firebasePollerTimer);
+                firebasePollerTimer = null;
+            }
+            state.syncMode = 'LOCAL_BROADCAST';
+            updateSyncIndicatorUI(false, 'Mode Demo / Lokal (BroadcastChannel)');
+            showToast('Kembali ke Mode Demo Lokal.', 'info');
+        }
+
+        function loadRoomDataFromStorage() {
+            try {
+                const savedPlayers = localStorage.getItem(getRoomStorageKey('players'));
+                const savedHistory = localStorage.getItem(getRoomStorageKey('history'));
+                const savedMatches = localStorage.getItem(getRoomStorageKey('matches'));
+                const savedPin = localStorage.getItem(getRoomStorageKey('bandar_pin'));
+
+                state.players = savedPlayers ? JSON.parse(savedPlayers) : JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+                if (!Array.isArray(state.players) || state.players.length === 0) {
+                    state.players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+                }
+
+                const savedActive = localStorage.getItem('gowokparlay_active_player');
+                state.activePlayerId = (savedActive && state.players.some(p => p.id === savedActive))
+                    ? savedActive
+                    : state.players[0].id;
+
+                state.betHistory = savedHistory ? JSON.parse(savedHistory) : JSON.parse(JSON.stringify(DEFAULT_SAMPLE_TICKETS));
+                if (!Array.isArray(state.betHistory)) {
+                    state.betHistory = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_TICKETS));
+                }
+
+                MATCHES_DATA = savedMatches ? JSON.parse(savedMatches) : JSON.parse(JSON.stringify(DEFAULT_MATCHES_DATA));
+                if (!Array.isArray(MATCHES_DATA) || MATCHES_DATA.length === 0) {
+                    MATCHES_DATA = JSON.parse(JSON.stringify(DEFAULT_MATCHES_DATA));
+                }
+
+                if (savedPin && /^\d{4,6}$/.test(savedPin)) {
+                    state.bandarPin = savedPin;
+                }
+            } catch (e) {
+                console.warn('Gagal memuat data room:', e);
+            }
+        }
+
+        function loadSavedState() {
+            try {
+                const savedRoom = localStorage.getItem('gowokparlay_room_code');
+                if (savedRoom) state.roomCode = String(savedRoom).toUpperCase().slice(0, 16) || 'GOWOK8';
+
+                const savedFbConfig = localStorage.getItem('gowokparlay_firebase_config');
+                if (savedFbConfig) {
+                    const parsedFb = JSON.parse(savedFbConfig);
+                    if (parsedFb && typeof parsedFb === 'object') {
+                        state.firebaseConfig = {
+                            databaseURL: String(parsedFb.databaseURL || '').trim(),
+                            apiKey: String(parsedFb.apiKey || '').trim(),
+                            projectId: String(parsedFb.projectId || '').trim()
+                        };
+                    }
+                }
+                loadRoomDataFromStorage();
+                setupBroadcastChannel();
+                startFirebasePolling();
+            } catch (e) {
+                console.warn('Gagal memuat state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                const activePlayer = getActivePlayer();
+                if (!isApplyingRemoteState) localRevision += 1;
+
+                localStorage.setItem('gowokparlay_room_code', state.roomCode);
+                localStorage.setItem('gowokparlay_active_player', state.activePlayerId);
+                localStorage.setItem(getRoomStorageKey('players'), JSON.stringify(state.players));
+                localStorage.setItem(getRoomStorageKey('history'), JSON.stringify(state.betHistory));
+                localStorage.setItem(getRoomStorageKey('matches'), JSON.stringify(MATCHES_DATA));
+                localStorage.setItem(getRoomStorageKey('bandar_pin'), state.bandarPin);
+                localStorage.setItem('gowokparlay_balance', String(activePlayer.balance));
+
+                if (!isApplyingRemoteState) {
+                    const snapshot = buildRoomSharedSnapshot();
+                    if (broadcastChannel) {
+                        broadcastChannel.postMessage({ type: 'ROOM_SYNC', payload: snapshot });
+                    }
+                    if (getCleanFirebaseRtdbBaseUrl()) {
+                        pushStateToFirebaseIfConnected();
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal menyimpan state:', e);
+            }
+        }
+
+        function createPlayerAccount(rawName, initialBalance = INITIAL_BALANCE) {
+            const cleanName = String(rawName || '').trim();
+            if (!cleanName) {
+                showToast('Nama pemain tidak boleh kosong.', 'warning');
+                return null;
+            }
+            const existing = state.players.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
+            if (existing) return existing;
+
+            const newPlayer = {
+                id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                name: cleanName,
+                role: 'Pemain',
+                balance: Math.max(0, Number(initialBalance) || INITIAL_BALANCE)
+            };
+            state.players.push(newPlayer);
+            return newPlayer;
+        }
+
+        function switchActivePlayer(playerId) {
+            if (!state.players.some(p => p.id === playerId)) return;
+            state.activePlayerId = playerId;
+            state.betSlip = [];
+            saveState();
+            updateUI();
+            const player = getActivePlayer();
+            showToast(`Akun aktif: ${player.name} (${formatRupiah(player.balance)})`, 'info');
+        }
+
+        function handleHeaderBalanceReset() {
+            if (!state.isBandarAuthenticated) {
+                showToast('Reset saldo hanya dapat dilakukan Bandar saat Mode Bandar Aktif!', 'warning');
+                return;
+            }
+            const player = getActivePlayer();
+            player.balance = INITIAL_BALANCE;
+            saveState();
+            updateUI();
+            showToast(`Saldo ${player.name} direset ke ${formatRupiah(INITIAL_BALANCE)}.`, 'success');
+        }
+
+        function requestBandarAccess(targetView = 'admin') {
+            pendingBandarTargetView = targetView;
+            if (state.isBandarAuthenticated) {
+                switchMainView(targetView);
+                return;
+            }
+            const modal = document.getElementById('bandar-pin-modal');
+            const input = document.getElementById('bandar-pin-input');
+            input.value = '';
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closeBandarPinModal() {
+            document.getElementById('bandar-pin-modal').classList.add('hidden');
+        }
+
+        function verifyBandarPin(e) {
+            e.preventDefault();
+            const input = document.getElementById('bandar-pin-input');
+            if (input.value.trim() === state.bandarPin) {
+                state.isBandarAuthenticated = true;
+                closeBandarPinModal();
+                updateBandarAuthUI();
+                switchMainView(pendingBandarTargetView || 'admin');
+                showToast('Mode Bandar Aktif! Selamat mengelola GowokParlay.', 'success');
+            } else {
+                showToast('PIN Bandar salah! Coba lagi (PIN awal: 8888).', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function logoutBandar() {
+            state.isBandarAuthenticated = false;
+            updateBandarAuthUI();
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+                switchMainView('matches');
+            }
+            showToast('Akses Bandar dikunci kembali.', 'info');
+        }
+
+        function updateBandarAuthUI() {
+            const badge = document.getElementById('bandar-status-badge');
+            const navIcon = document.getElementById('nav-admin-icon');
+            const mnavIcon = document.getElementById('mnav-admin-icon');
+            const resetBtn = document.getElementById('btn-header-reset-balance');
+
+            if (state.isBandarAuthenticated) {
+                badge?.classList.remove('hidden');
+                badge?.classList.add('flex');
+                if (navIcon) navIcon.className = 'fa-solid fa-crown text-amber-300';
+                if (mnavIcon) mnavIcon.className = 'fa-solid fa-crown mr-1 text-amber-300';
+                if (resetBtn) resetBtn.classList.remove('opacity-40');
+            } else {
+                badge?.classList.add('hidden');
+                badge?.classList.remove('flex');
+                if (navIcon) navIcon.className = 'fa-solid fa-lock text-amber-400';
+                if (mnavIcon) mnavIcon.className = 'fa-solid fa-lock mr-1 text-amber-400';
+                if (resetBtn) resetBtn.classList.add('opacity-40');
+            }
+        }
+
+        function switchMainView(viewName) {
+            if (viewName === 'admin' && !state.isBandarAuthenticated) {
+                requestBandarAccess('admin');
+                return;
+            }
+
+            const views = ['matches', 'standings', 'history', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== viewName);
+
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (navBtn) {
+                    const active = v === viewName;
+                    navBtn.className = active
+                        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500/15 text-brand-neon border border-emerald-500/30 flex items-center gap-1.5'
+                        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+                }
+
+                const mnavBtn = document.getElementById(`mnav-${v}`);
+                if (mnavBtn) {
+                    const active = v === viewName;
+                    mnavBtn.className = active
+                        ? 'flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-brand-neon border border-emerald-500/30 whitespace-nowrap'
+                        : 'flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-400 whitespace-nowrap';
+                }
+            });
+
+            if (viewName === 'standings') renderStandings();
+            if (viewName === 'history') renderBetHistory();
+            if (viewName === 'admin') {
+                renderAdminMatches();
+                renderAdminPlayers();
+                renderBandarLedger();
+            }
+        }
+
+        function setStageFilter(stage) {
+            state.selectedStage = stage;
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                const isSelected = btn.dataset.stage === stage;
+                btn.className = isSelected
+                    ? 'stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-green text-slate-950 transition-all shadow-sm'
+                    : 'stage-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark hover:bg-brand-cardHover text-slate-300 border border-brand-border transition-all';
+            });
+            renderMatches();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            ['all', 'open', 'locked'].forEach(key => {
+                const btn = document.getElementById(`status-filter-${key}`);
+                if (!btn) return;
+                btn.className = key === status
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white transition-all'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all';
+            });
+            renderMatches();
+        }
+
+        function clearTeamSearch() {
+            const input = document.getElementById('team-search-input');
+            if (input) input.value = '';
+            renderMatches();
+        }
+
+        function renderHeroStats() {
+            const openCount = MATCHES_DATA.filter(m => m.status === 'OPEN' && !m.result).length;
+            const nextMatch = MATCHES_DATA.find(m => !m.result) || MATCHES_DATA[0];
+            const totalVolume = state.betHistory.reduce((acc, t) => acc + Number(t.stake || 0), 0);
+
+            const openEl = document.getElementById('hero-open-matches');
+            const nextEl = document.getElementById('hero-next-kickoff');
+            const playersEl = document.getElementById('hero-players-count');
+            const ticketsEl = document.getElementById('hero-tickets-count');
+            const volEl = document.getElementById('hero-total-volume');
+
+            if (openEl) openEl.textContent = `${openCount} / ${MATCHES_DATA.length}`;
+            if (nextEl) nextEl.textContent = nextMatch ? `${nextMatch.homeTeam} vs ${nextMatch.awayTeam}` : 'Semua selesai';
+            if (playersEl) playersEl.textContent = `${state.players.length} Pemain`;
+            if (ticketsEl) ticketsEl.textContent = `${state.betHistory.length} Tiket Tercatat`;
+            if (volEl) volEl.textContent = formatRupiah(totalVolume);
+        }
+
+        function getSelectionLabel(match, marketKey, pickKey) {
+            if (marketKey === '1x2') {
+                if (pickKey === 'home') return `${match.homeTeam} Menang`;
+                if (pickKey === 'draw') return `Seri (${match.homeTeam} vs ${match.awayTeam})`;
+                return `${match.awayTeam} Menang`;
+            }
+            if (marketKey === 'ou45') {
+                return pickKey === 'over' ? 'Over 4.5 Gol' : 'Under 4.5 Gol';
+            }
+            if (marketKey === 'ou55') {
+                return pickKey === 'over' ? 'Over 5.5 Gol' : 'Under 5.5 Gol';
+            }
+            if (marketKey === 'hc05') {
+                return pickKey === 'home' ? `${match.homeTeam} (-0.5)` : `${match.awayTeam} (+0.5)`;
+            }
+            if (marketKey === 'hc15') {
+                return pickKey === 'home' ? `${match.homeTeam} (-1.5)` : `${match.awayTeam} (+1.5)`;
+            }
+            return pickKey;
+        }
+
+        function getMarketName(marketKey) {
+            const names = {
+                '1x2': '1X2 (Hasil Akhir)',
+                'ou45': 'Over / Under 4.5 Gol',
+                'ou55': 'Over / Under 5.5 Gol',
+                'hc05': 'Voor Gol (-0.5 / +0.5)',
+                'hc15': 'Voor Gol (-1.5 / +1.5)'
+            };
+            return names[marketKey] || marketKey;
+        }
+
+        function toggleSelection(matchId, marketKey, pickKey) {
+            const match = MATCHES_DATA.find(m => m.id === matchId);
+            if (!match) return;
+            if (match.status !== 'OPEN' || match.result) {
+                showToast('Pasaran pertandingan ini sedang dikunci atau sudah selesai.', 'warning');
+                return;
+            }
+            const oddsVal = Number(match.odds?.[marketKey]?.[pickKey]);
+            if (!oddsVal || oddsVal <= 1) return;
+
+            const existingIdx = state.betSlip.findIndex(item => item.matchId === matchId);
+            if (existingIdx !== -1) {
+                const current = state.betSlip[existingIdx];
+                if (current.marketKey === marketKey && current.pickKey === pickKey) {
+                    state.betSlip.splice(existingIdx, 1);
+                    showToast(`Pilihan ${match.homeTeam} vs ${match.awayTeam} dilepas dari slip.`, 'info');
+                } else {
+                    state.betSlip[existingIdx] = {
+                        matchId,
+                        matchTitle: `${match.homeTeam} vs ${match.awayTeam}`,
+                        marketKey,
+                        marketName: getMarketName(marketKey),
+                        pickKey,
+                        selectionLabel: getSelectionLabel(match, marketKey, pickKey),
+                        odds: oddsVal
+                    };
+                    showToast(`Pilihan diperbarui: ${getSelectionLabel(match, marketKey, pickKey)} (@${oddsVal.toFixed(2)})`, 'success');
+                }
+            } else {
+                state.betSlip.push({
+                    matchId,
+                    matchTitle: `${match.homeTeam} vs ${match.awayTeam}`,
+                    marketKey,
+                    marketName: getMarketName(marketKey),
+                    pickKey,
+                    selectionLabel: getSelectionLabel(match, marketKey, pickKey),
+                    odds: oddsVal
+                });
+                showToast(`Ditambahkan ke slip: ${getSelectionLabel(match, marketKey, pickKey)} (@${oddsVal.toFixed(2)})`, 'success');
+            }
+
+            renderMatches();
+            renderBetSlip();
+        }
+
+        function isPickSelected(matchId, marketKey, pickKey) {
+            return state.betSlip.some(item => item.matchId === matchId && item.marketKey === marketKey && item.pickKey === pickKey);
+        }
+
+        function renderMatches() {
+            const listEl = document.getElementById('matches-list');
+            const countLabel = document.getElementById('matches-count-label');
+            const searchInput = document.getElementById('team-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (!listEl) return;
+
+            const query = String(searchInput?.value || '').trim().toLowerCase();
+            if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = MATCHES_DATA.filter(m => {
+                const stageMatch = state.selectedStage === 'all' || m.stage === state.selectedStage;
+                const isOpen = m.status === 'OPEN' && !m.result;
+                const statusOk = state.statusFilter === 'all'
+                    ? true
+                    : (state.statusFilter === 'open' ? isOpen : !isOpen);
+                const searchOk = !query ||
+                    m.homeTeam.toLowerCase().includes(query) ||
+                    m.awayTeam.toLowerCase().includes(query) ||
+                    m.stage.toLowerCase().includes(query) ||
+                    (m.venue || '').toLowerCase().includes(query);
+                return stageMatch && statusOk && searchOk;
+            });
+
+            if (countLabel) countLabel.textContent = `${filtered.length} Pertandingan`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center space-y-2">
+                        <i class="fa-solid fa-futbol text-2xl text-slate-500"></i>
+                        <div class="font-bold text-sm text-white">Tidak ada pertandingan yang cocok dengan filter</div>
+                        <p class="text-xs text-slate-400">Coba reset filter babak/status atau hapus kata kunci pencarian tim.</p>
+                        <button onclick="setStageFilter('all'); setStatusFilter('all'); clearTeamSearch();" class="mt-2 px-4 py-1.5 rounded-xl bg-brand-green text-slate-950 font-bold text-xs">
+                            Tampilkan Semua Laga
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(m => {
+                const locked = m.status !== 'OPEN' || Boolean(m.result);
+                const statusBadge = m.result
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">FT ${m.result.homeGoals} - ${m.result.awayGoals}</span>`
+                    : (m.status === 'OPEN'
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-green/15 text-brand-neon border border-brand-green/35 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-brand-neon animate-pulse"></span>Buka</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35"><i class="fa-solid fa-lock mr-1 text-[10px]"></i>Terkunci</span>`);
+
+                const stageBadgeColor = m.stage === 'Big Match'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : (m.stage === 'Grup A'
+                        ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                        : 'bg-purple-500/15 text-purple-300 border-purple-500/30');
+
+                const renderOddButton = (marketKey, pickKey, topLabel, oddVal) => {
+                    const selected = isPickSelected(m.id, marketKey, pickKey);
+                    const valNum = Number(oddVal || 0);
+                    return `
+                        <button type="button" ${locked ? 'disabled' : ''} onclick="toggleSelection('${m.id}', '${marketKey}', '${pickKey}')" class="odd-btn ${selected ? 'selected' : 'bg-brand-dark/90 border-brand-border'} ${locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} border rounded-xl p-2 text-left flex flex-col justify-between min-h-[54px]">
+                            <span class="text-[10px] font-semibold text-slate-400 truncate">${topLabel}</span>
+                            <span class="font-mono font-extrabold text-xs sm:text-sm ${selected ? 'text-brand-neon' : 'text-white'} mt-0.5">@${valNum.toFixed(2)}</span>
+                        </button>
+                    `;
+                };
+
+                return `
+                    <article class="bg-brand-card hover:bg-brand-cardHover/60 border border-brand-border rounded-2xl p-4 sm:p-5 space-y-4 transition-colors shadow-lg">
+                        <!-- Top Bar Pertandingan -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-border/80">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${stageBadgeColor}">${m.stage}</span>
+                                <span class="text-xs font-medium text-slate-300 flex items-center gap-1">
+                                    <i class="fa-regular fa-clock text-brand-neon"></i>${m.time}
+                                </span>
+                                <span class="text-xs text-slate-400 flex items-center gap-1">
+                                    <i class="fa-solid fa-location-dot text-brand-gold"></i>${m.venue || 'GOR Sekolah'}
+                                </span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <!-- Tim Tuan Rumah vs Tim Tamu -->
+                        <div class="grid grid-cols-11 items-center gap-2 text-center">
+                            <div class="col-span-5 bg-brand-dark/70 border border-brand-border/80 rounded-2xl p-3 flex flex-col items-center">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-neon">Home</span>
+                                <span class="font-black text-sm sm:text-base text-white mt-0.5">${m.homeTeam}</span>
+                            </div>
+                            <div class="col-span-1 font-mono font-black text-xs text-slate-500">VS</div>
+                            <div class="col-span-5 bg-brand-dark/70 border border-brand-border/80 rounded-2xl p-3 flex flex-col items-center">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-gold">Away</span>
+                                <span class="font-black text-sm sm:text-base text-white mt-0.5">${m.awayTeam}</span>
+                            </div>
+                        </div>
+
+                        ${m.note ? `<p class="text-[11px] text-slate-400 bg-brand-dark/50 px-3 py-2 rounded-xl border border-brand-border/60"><i class="fa-solid fa-circle-info text-sky-400 mr-1.5"></i>${m.note}</p>` : ''}
+
+                        <!-- Grid Pasaran: 1X2, Over/Under, Voor Gol -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <!-- Pasaran 1X2 -->
+                            <div class="bg-brand-dark/50 border border-brand-border/80 rounded-xl p-2.5 space-y-2">
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                    <span>1X2 (Hasil)</span>
+                                    <span class="text-brand-neon">1 • X • 2</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    ${renderOddButton('1x2', 'home', m.homeTeam.replace('Kelas ', ''), m.odds?.['1x2']?.home)}
+                                    ${renderOddButton('1x2', 'draw', 'Seri', m.odds?.['1x2']?.draw)}
+                                    ${renderOddButton('1x2', 'away', m.awayTeam.replace('Kelas ', ''), m.odds?.['1x2']?.away)}
+                                </div>
+                            </div>
+
+                            <!-- Pasaran Over / Under -->
+                            <div class="bg-brand-dark/50 border border-brand-border/80 rounded-xl p-2.5 space-y-2">
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                    <span>Over / Under</span>
+                                    <span class="text-brand-gold">Total Gol</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    ${renderOddButton('ou45', 'over', 'Over 4.5', m.odds?.ou45?.over)}
+                                    ${renderOddButton('ou45', 'under', 'Under 4.5', m.odds?.ou45?.under)}
+                                </div>
+                            </div>
+
+                            <!-- Pasaran Voor Gol (Handicap) -->
+                            <div class="bg-brand-dark/50 border border-brand-border/80 rounded-xl p-2.5 space-y-2">
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                    <span>Voor Gol</span>
+                                    <span class="text-sky-400">-0.5 / +0.5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    ${renderOddButton('hc05', 'home', `${m.homeTeam.replace('Kelas ', '')} (-0.5)`, m.odds?.hc05?.home)}
+                                    ${renderOddButton('hc05', 'away', `${m.awayTeam.replace('Kelas ', '')} (+0.5)`, m.odds?.hc05?.away)}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function computeStandings() {
+            const groupATeams = ['Kelas 8A', 'Kelas 8B', 'Kelas 8C', 'Kelas 8D'];
+            const groupBTeams = ['Kelas 8E', 'Kelas 8F', 'Kelas 8G', 'Kelas 8H'];
+
+            const initTable = (teams) => {
+                const map = {};
+                teams.forEach(t => {
+                    map[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+                });
+                return map;
+            };
+
+            const tableA = initTable(groupATeams);
+            const tableB = initTable(groupBTeams);
+
+            MATCHES_DATA.forEach(m => {
+                if (!m.result) return;
+                const hg = Number(m.result.homeGoals);
+                const ag = Number(m.result.awayGoals);
+                const targetMap = groupATeams.includes(m.homeTeam) ? tableA : (groupBTeams.includes(m.homeTeam) ? tableB : null);
+                if (!targetMap) return;
+
+                if (targetMap[m.homeTeam]) {
+                    targetMap[m.homeTeam].p += 1;
+                    targetMap[m.homeTeam].gf += hg;
+                    targetMap[m.homeTeam].ga += ag;
+                }
+                if (targetMap[m.awayTeam]) {
+                    targetMap[m.awayTeam].p += 1;
+                    targetMap[m.awayTeam].gf += ag;
+                    targetMap[m.awayTeam].ga += hg;
+                }
+
+                if (hg > ag) {
+                    if (targetMap[m.homeTeam]) { targetMap[m.homeTeam].w += 1; targetMap[m.homeTeam].pts += 3; }
+                    if (targetMap[m.awayTeam]) { targetMap[m.awayTeam].l += 1; }
+                } else if (ag > hg) {
+                    if (targetMap[m.awayTeam]) { targetMap[m.awayTeam].w += 1; targetMap[m.awayTeam].pts += 3; }
+                    if (targetMap[m.homeTeam]) { targetMap[m.homeTeam].l += 1; }
+                } else {
+                    if (targetMap[m.homeTeam]) { targetMap[m.homeTeam].d += 1; targetMap[m.homeTeam].pts += 1; }
+                    if (targetMap[m.awayTeam]) { targetMap[m.awayTeam].d += 1; targetMap[m.awayTeam].pts += 1; }
+                }
+            });
+
+            const sortFn = (a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                const gdA = a.gf - a.ga;
+                const gdB = b.gf - b.ga;
+                if (gdB !== gdA) return gdB - gdA;
+                return b.gf - a.gf;
+            };
+
+            return {
+                groupA: Object.values(tableA).sort(sortFn),
+                groupB: Object.values(tableB).sort(sortFn)
+            };
+        }
+
+        function renderStandings() {
+            const container = document.getElementById('full-standings-container');
+            if (!container) return;
+
+            const { groupA, groupB } = computeStandings();
+            const renderGroupCard = (title, accentClass, rows) => `
+                <div class="bg-brand-dark/70 border border-brand-border rounded-2xl overflow-hidden">
+                    <div class="px-4 py-2.5 bg-brand-card border-b border-brand-border flex items-center justify-between">
+                        <span class="font-extrabold text-xs sm:text-sm ${accentClass}">${title}</span>
+                        <span class="text-[10px] text-slate-400">M=3 • S=1 • K=0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="text-[10px] uppercase text-slate-400 border-b border-brand-border/70">
+                                    <th class="py-2 px-3">#</th>
+                                    <th class="py-2 px-2">Tim</th>
+                                    <th class="py-2 px-1.5 text-center">Main</th>
+                                    <th class="py-2 px-1.5 text-center">M</th>
+                                    <th class="py-2 px-1.5 text-center">S</th>
+                                    <th class="py-2 px-1.5 text-center">K</th>
+                                    <th class="py-2 px-1.5 text-center">SG</th>
+                                    <th class="py-2 px-3 text-right">Poin</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-brand-border/50 font-mono">
+                                ${rows.map((r, idx) => {
+                                    const gd = r.gf - r.ga;
+                                    return `
+                                        <tr class="${idx < 2 ? 'bg-emerald-500/5' : ''}">
+                                            <td class="py-2 px-3 font-bold ${idx < 2 ? 'text-brand-neon' : 'text-slate-400'}">${idx + 1}</td>
+                                            <td class="py-2 px-2 font-sans font-bold text-white">${r.team}</td>
+                                            <td class="py-2 px-1.5 text-center text-slate-300">${r.p}</td>
+                                            <td class="py-2 px-1.5 text-center text-emerald-400">${r.w}</td>
+                                            <td class="py-2 px-1.5 text-center text-amber-300">${r.d}</td>
+                                            <td class="py-2 px-1.5 text-center text-rose-400">${r.l}</td>
+                                            <td class="py-2 px-1.5 text-center ${gd > 0 ? 'text-emerald-300' : (gd < 0 ? 'text-rose-300' : 'text-slate-400')}">${gd > 0 ? '+' + gd : gd}</td>
+                                            <td class="py-2 px-3 text-right font-extrabold text-brand-gold">${r.pts}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML =
+                renderGroupCard('Klasemen Grup A (8A – 8D)', 'text-sky-300', groupA) +
+                renderGroupCard('Klasemen Grup B (8E – 8H)', 'text-purple-300', groupB);
+        }
+
+        function renderRoomActivityFeed() {
+            const feedEl = document.getElementById('room-activity-feed');
+            if (!feedEl) return;
+
+            const items = [];
+            state.betHistory.slice(0, 5).forEach(t => {
+                items.push({
+                    icon: t.type === 'PARLAY' ? 'fa-layer-group text-brand-neon' : 'fa-ticket text-sky-400',
+                    text: `<strong>${t.playerName || 'Pemain'}</strong> memasang ${t.type === 'PARLAY' ? 'Mix Parlay (' + (t.legs?.length || 0) + ' laga)' : 'Single Bet'} sebesar <span class="font-mono text-brand-gold">${formatRupiah(t.stake)}</span> (@${Number(t.totalOdds || 0).toFixed(2)}x)`,
+                    time: t.timestamp || 'Baru saja',
+                    status: t.status
+                });
+            });
+
+            MATCHES_DATA.filter(m => m.result).slice(0, 2).forEach(m => {
+                items.push({
+                    icon: 'fa-futbol text-emerald-400',
+                    text: `Skor resmi disahkan: <strong>${m.homeTeam} ${m.result.homeGoals} - ${m.result.awayGoals} ${m.awayTeam}</strong>`,
+                    time: 'Resmi',
+                    status: 'SETTLED'
+                });
+            });
+
+            if (items.length === 0) {
+                feedEl.innerHTML = `<div class="text-xs text-slate-400 py-2">Belum ada aktivitas taruhan di Room ${state.roomCode}.</div>`;
+                return;
+            }
+
+            feedEl.innerHTML = items.slice(0, 5).map(it => {
+                const badge = it.status === 'WON'
+                    ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">MENANG</span>'
+                    : (it.status === 'LOST'
+                        ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">KALAH</span>'
+                        : '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">LIVE</span>');
+                return `
+                    <div class="bg-brand-dark/70 border border-brand-border/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid ${it.icon} shrink-0"></i>
+                            <span class="text-slate-300 truncate">${it.text}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${badge}
+                            <span class="text-[10px] text-slate-500 hidden sm:inline">${it.time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setSlipTab(tab) {
+            state.slipTab = tab;
+            renderBetSlip();
+        }
+
+        function setHistoryFilter(filter) {
+            state.historyFilter = filter;
+            document.querySelectorAll('.hfilter-btn').forEach(btn => {
+                const active = btn.dataset.hfilter === filter;
+                btn.className = active
+                    ? 'hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white'
+                    : 'hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+            });
+            renderBetHistory();
+        }
+
+        function removeSlipLeg(matchId) {
+            state.betSlip = state.betSlip.filter(item => item.matchId !== matchId);
+            renderMatches();
+            renderBetSlip();
+        }
+
+        function clearBetSlip() {
+            state.betSlip = [];
+            renderMatches();
+            renderBetSlip();
+        }
+
+        function addQuickStake(amount) {
+            const player = getActivePlayer();
+            const current = Number(state.stake || 0);
+            state.stake = Math.min(player.balance, current + amount);
+            renderBetSlip();
+        }
+
+        function setMaxStake() {
+            const player = getActivePlayer();
+            state.stake = Math.max(0, player.balance);
+            renderBetSlip();
+        }
+
+        function updateStakeInput(val) {
+            const parsed = parseInt(String(val).replace(/\D/g, ''), 10);
+            state.stake = isNaN(parsed) ? 0 : Math.max(0, parsed);
+            renderBetSlip();
+        }
+
+        function placeBet() {
+            const player = getActivePlayer();
+            if (state.betSlip.length === 0) {
+                showToast('Pilih minimal 1 pertandingan pada pasaran terlebih dahulu!', 'warning');
+                return;
+            }
+            const stakeVal = Number(state.stake || 0);
+            if (stakeVal < 5000) {
+                showToast('Minimal taruhan adalah Rp 5.000.', 'warning');
+                return;
+            }
+            if (stakeVal > player.balance) {
+                showToast(`Saldo ${player.name} tidak mencukupi (${formatRupiah(player.balance)}).`, 'error');
+                return;
+            }
+
+            const totalOdds = state.betSlip.reduce((acc, item) => acc * Number(item.odds || 1), 1);
+            const potentialWin = Math.round(stakeVal * totalOdds);
+            const betType = state.betSlip.length > 1 ? 'PARLAY' : 'SINGLE';
+
+            player.balance -= stakeVal;
+
+            const newTicket = {
+                id: 'GP-' + Math.floor(1000 + Math.random() * 9000),
+                playerId: player.id,
+                playerName: player.name,
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+                type: betType,
+                stake: stakeVal,
+                totalOdds: Number(totalOdds.toFixed(2)),
+                potentialWin,
+                status: 'PENDING',
+                legs: state.betSlip.map(leg => ({ ...leg, status: 'PENDING' }))
+            };
+
+            state.betHistory.unshift(newTicket);
+            state.betSlip = [];
+            saveState();
+            updateUI();
+            state.slipTab = 'tickets';
+            renderBetSlip();
+            showToast(`Tiket ${newTicket.id} (${betType}) berhasil dipasang untuk ${player.name}!`, 'success');
+        }
+
+        function renderBetSlip() {
+            const player = getActivePlayer();
+            const legsCount = state.betSlip.length;
+            const totalOdds = legsCount > 0 ? state.betSlip.reduce((acc, i) => acc * Number(i.odds || 1), 1) : 0;
+            const potentialWin = Math.round((Number(state.stake) || 0) * totalOdds);
+            const betModeLabel = legsCount > 1 ? `Mix Parlay (${legsCount} Laga)` : (legsCount === 1 ? 'Single Bet' : 'Belum Ada Pilihan');
+
+            const mobileCount = document.getElementById('mobile-slip-count');
+            const mobileOdds = document.getElementById('mobile-slip-odds');
+            if (mobileCount) mobileCount.textContent = String(legsCount);
+            if (mobileOdds) mobileOdds.textContent = `Total Odds: ${totalOdds.toFixed(2)}x`;
+
+            const myTickets = state.betHistory.filter(t => t.playerId === player.id);
+
+            const html = `
+                <div class="p-3.5 border-b border-brand-border bg-brand-dark/70 flex items-center justify-between gap-2">
+                    <div class="grid grid-cols-2 gap-1 bg-brand-card p-1 rounded-xl border border-brand-border flex-1">
+                        <button type="button" onclick="setSlipTab('slip')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${state.slipTab === 'slip' ? 'bg-brand-green text-slate-950 shadow' : 'text-slate-400 hover:text-white'}">
+                            <span>Slip Taruhan</span>
+                            <span class="px-1.5 py-0.2 rounded-full font-mono text-[10px] ${state.slipTab === 'slip' ? 'bg-slate-950/20 text-slate-950' : 'bg-brand-dark text-brand-neon'}">${legsCount}</span>
+                        </button>
+                        <button type="button" onclick="setSlipTab('tickets')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${state.slipTab === 'tickets' ? 'bg-sky-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}">
+                            <span>Tiket Saya</span>
+                            <span class="px-1.5 py-0.2 rounded-full font-mono text-[10px] ${state.slipTab === 'tickets' ? 'bg-slate-950/20 text-slate-950' : 'bg-brand-dark text-sky-300'}">${myTickets.length}</span>
+                        </button>
+                    </div>
+                    ${state.isMobileSlipOpen ? `
+                        <button type="button" onclick="toggleMobileSlip(false)" class="lg:hidden w-8 h-8 rounded-xl bg-brand-card border border-brand-border text-slate-400 hover:text-white flex items-center justify-center">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    ` : ''}
+                </div>
+
+                ${state.slipTab === 'slip' ? `
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-300"><i class="fa-solid fa-layer-group text-brand-neon mr-1"></i>${betModeLabel}</span>
+                            ${legsCount > 0 ? `<button type="button" onclick="clearBetSlip()" class="text-rose-400 hover:text-rose-300 font-semibold">Bersihkan Semua</button>` : ''}
+                        </div>
+
+                        ${legsCount === 0 ? `
+                            <div class="bg-brand-dark/60 border border-dashed border-brand-border rounded-2xl p-6 text-center space-y-2">
+                                <i class="fa-solid fa-ticket text-2xl text-slate-600"></i>
+                                <div class="text-xs font-bold text-slate-300">Slip Taruhan Masih Kosong</div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Klik tombol odds pada laga Kelas 8A–8H untuk memasang Single Bet (1 laga) atau Mix Parlay (2+ laga).</p>
+                            </div>
+                        ` : `
+                            <div class="space-y-2">
+                                ${state.betSlip.map(item => `
+                                    <div class="bg-brand-dark/90 border border-brand-border rounded-xl p-3 space-y-1">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="text-[10px] font-bold text-slate-400">${item.matchTitle}</span>
+                                            <button type="button" onclick="removeSlipLeg('${item.matchId}')" class="text-slate-500 hover:text-rose-400 text-xs">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-xs font-extrabold text-brand-neon">${item.selectionLabel}</div>
+                                                <div class="text-[10px] text-slate-400">${item.marketName}</div>
+                                            </div>
+                                            <span class="font-mono font-extrabold text-xs px-2 py-1 rounded-lg bg-brand-green/15 text-brand-neon border border-brand-green/30">@${Number(item.odds).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="p-4 border-t border-brand-border bg-brand-dark/80 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Akun Pemasang</span>
+                            <span class="font-bold text-white">${player.name}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Total Odds</span>
+                            <span class="font-mono font-black text-sm text-brand-neon">${totalOdds.toFixed(2)}x</span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                <span class="text-slate-400 font-semibold">Nominal Taruhan</span>
+                                <span class="font-mono text-slate-400">Saldo: ${formatRupiah(player.balance)}</span>
+                            </div>
+                            <input type="number" min="0" step="5000" value="${state.stake}" oninput="updateStakeInput(this.value)" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 font-mono font-extrabold text-sm text-brand-gold focus:border-brand-neon focus:outline-none">
+                            <div class="grid grid-cols-4 gap-1.5 mt-2">
+                                <button type="button" onclick="addQuickStake(10000)" class="py-1.5 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border font-mono text-[11px] font-bold text-slate-200">+10rb</button>
+                                <button type="button" onclick="addQuickStake(50000)" class="py-1.5 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border font-mono text-[11px] font-bold text-slate-200">+50rb</button>
+                                <button type="button" onclick="addQuickStake(100000)" class="py-1.5 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border font-mono text-[11px] font-bold text-slate-200">+100rb</button>
+                                <button type="button" onclick="setMaxStake()" class="py-1.5 rounded-lg bg-brand-gold/15 hover:bg-brand-gold/25 border border-brand-gold/35 font-mono text-[11px] font-extrabold text-brand-gold">Max</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 border-t border-brand-border/70">
+                            <span class="text-xs text-slate-400">Estimasi Hadiah</span>
+                            <span class="font-mono font-black text-sm text-brand-gold">${formatRupiah(potentialWin)}</span>
+                        </div>
+
+                        <button type="button" onclick="placeBet()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-green to-emerald-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Pasang Taruhan Sekarang
+                        </button>
+                    </div>
+                ` : `
+                    <div class="p-3.5 flex-1 overflow-y-auto space-y-2.5">
+                        ${renderCompactTicketsList(myTickets)}
+                    </div>
+                `}
+            `;
+
+            const desktopWrap = document.getElementById('desktop-betslip-wrapper');
+            const mobileWrap = document.getElementById('mobile-betslip-wrapper');
+            if (desktopWrap) desktopWrap.innerHTML = html;
+            if (mobileWrap) mobileWrap.innerHTML = html;
+        }
+
+        function renderCompactTicketsList(tickets) {
+            if (!tickets || tickets.length === 0) {
+                return `
+                    <div class="bg-brand-dark/60 border border-brand-border rounded-2xl p-6 text-center space-y-1.5">
+                        <div class="text-xs font-bold text-slate-300">Belum Ada Tiket</div>
+                        <p class="text-[11px] text-slate-400">Tiket yang Anda pasang akan muncul di sini.</p>
+                    </div>
+                `;
+            }
+            return tickets.map(t => {
+                const badge = t.status === 'WON'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">MENANG</span>'
+                    : (t.status === 'LOST'
+                        ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">KALAH</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">MENUNGGU</span>');
+                return `
+                    <div class="bg-brand-dark/90 border border-brand-border rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono font-bold text-xs text-white">${t.id} • <span class="text-brand-neon">${t.type}</span></span>
+                            ${badge}
+                        </div>
+                        <div class="space-y-1">
+                            ${(t.legs || []).map(l => `
+                                <div class="flex items-center justify-between text-[11px] bg-brand-card/70 px-2 py-1 rounded-lg">
+                                    <span class="text-slate-300 truncate">${l.selectionLabel} <span class="text-slate-500">(${l.matchTitle})</span></span>
+                                    <span class="font-mono font-bold text-brand-neon shrink-0 ml-1">@${Number(l.odds).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-1 border-t border-brand-border/60 font-mono">
+                            <span class="text-slate-400">Modal: ${formatRupiah(t.stake)}</span>
+                            <span class="text-brand-gold font-bold">Bayar: ${formatRupiah(t.potentialWin)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBetHistory() {
+            const player = getActivePlayer();
+            const listEl = document.getElementById('history-list');
+            const nameEl = document.getElementById('history-player-name');
+            if (nameEl) nameEl.textContent = player.name;
+            if (!listEl) return;
+
+            const filtered = state.betHistory.filter(t => {
+                const ownerOk = t.playerId === player.id;
+                const statusOk = state.historyFilter === 'ALL' || t.status === state.historyFilter;
+                return ownerOk && statusOk;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-brand-dark/60 border border-brand-border rounded-2xl p-8 text-center text-xs text-slate-400">
+                        Tidak ada tiket dengan filter <strong class="text-white">${state.historyFilter}</strong> untuk akun <strong>${player.name}</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => {
+                const statusBadge = t.status === 'WON'
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-xs font-extrabold">MENANG</span>'
+                    : (t.status === 'LOST'
+                        ? '<span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/35 text-xs font-extrabold">KALAH</span>'
+                        : '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs font-extrabold">MENUNGGU</span>');
+
+                return `
+                    <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-brand-border/70">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-extrabold text-sm text-white">${t.id}</span>
+                                    <span class="px-2 py-0.5 rounded bg-brand-green/15 text-brand-neon text-[10px] font-bold">${t.type}</span>
+                                    <span class="text-xs text-slate-500">${t.timestamp || ''}</span>
+                                </div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="space-y-1.5">
+                            ${(t.legs || []).map(l => {
+                                const m = MATCHES_DATA.find(item => item.id === l.matchId);
+                                const scoreText = m?.result ? `FT ${m.result.homeGoals}-${m.result.awayGoals}` : 'Belum main';
+                                const legColor = l.status === 'WON' ? 'text-emerald-400' : (l.status === 'LOST' ? 'text-rose-400' : 'text-amber-300');
+                                return `
+                                    <div class="flex flex-wrap items-center justify-between gap-2 bg-brand-card/90 border border-brand-border/60 rounded-xl px-3 py-2 text-xs">
+                                        <div>
+                                            <div class="font-bold text-white">${l.selectionLabel} <span class="font-mono text-brand-neon">@${Number(l.odds).toFixed(2)}</span></div>
+                                            <div class="text-[11px] text-slate-400">${l.matchTitle} • ${l.marketName}</div>
+                                        </div>
+                                        <div class="text-right font-mono">
+                                            <div class="text-[11px] text-slate-300">${scoreText}</div>
+                                            <div class="text-[10px] font-bold ${legColor}">${l.status || 'PENDING'}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-brand-border/70 font-mono text-xs">
+                            <span class="text-slate-400">Taruhan: <strong class="text-white">${formatRupiah(t.stake)}</strong></span>
+                            <span class="text-slate-400">Total Odds: <strong class="text-brand-neon">${Number(t.totalOdds).toFixed(2)}x</strong></span>
+                            <span class="text-slate-400">Hadiah: <strong class="text-brand-gold">${formatRupiah(t.potentialWin)}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleMobileSlip(open) {
+            state.isMobileSlipOpen = Boolean(open);
+            const drawer = document.getElementById('mobile-slip-drawer');
+            if (drawer) drawer.classList.toggle('hidden', !state.isMobileSlipOpen);
+            renderBetSlip();
+        }
+
+        function toggleCustomTeamInput(side) {
+            const select = document.getElementById(`${side}-team-select`);
+            const input = document.getElementById(`${side}-team-custom`);
+            if (!select || !input) return;
+            input.classList.toggle('hidden', select.value !== '__custom__');
+            if (select.value === '__custom__') input.focus();
+        }
+
+        function handleMatchFormSubmit(e) {
+            e.preventDefault();
+            if (!state.isBandarAuthenticated) {
+                showToast('Akses ditolak! Masuk Mode Bandar terlebih dahulu.', 'error');
+                return;
+            }
+
+            const editId = document.getElementById('edit-match-id').value.trim();
+            const stage = document.getElementById('match-stage').value;
+            const time = document.getElementById('match-time').value.trim();
+            const venue = document.getElementById('match-venue').value.trim() || 'GOR Sekolah';
+
+            const homeSel = document.getElementById('home-team-select').value;
+            const homeTeam = homeSel === '__custom__' ? document.getElementById('home-team-custom').value.trim() : homeSel;
+
+            const awaySel = document.getElementById('away-team-select').value;
+            const awayTeam = awaySel === '__custom__' ? document.getElementById('away-team-custom').value.trim() : awaySel;
+
+            if (!homeTeam || !awayTeam || homeTeam.toLowerCase() === awayTeam.toLowerCase()) {
+                showToast('Pilih/isi dua tim yang berbeda untuk pertandingan!', 'warning');
+                return;
+            }
+
+            const oddHome = parseFloat(document.getElementById('odd-1x2-home').value) || 1.85;
+            const oddDraw = parseFloat(document.getElementById('odd-1x2-draw').value) || 3.25;
+            const oddAway = parseFloat(document.getElementById('odd-1x2-away').value) || 2.10;
+            const oddOver45 = parseFloat(document.getElementById('odd-ou45-over').value) || 1.80;
+            const oddUnder45 = parseFloat(document.getElementById('odd-ou45-under').value) || 1.95;
+            const oddHcHome = parseFloat(document.getElementById('odd-hc05-home').value) || 1.82;
+            const oddHcAway = parseFloat(document.getElementById('odd-hc05-away').value) || 1.96;
+
+            if (editId) {
+                const idx = MATCHES_DATA.findIndex(m => m.id === editId);
+                if (idx !== -1) {
+                    MATCHES_DATA[idx] = {
+                        ...MATCHES_DATA[idx],
+                        stage,
+                        time,
+                        venue,
+                        homeTeam,
+                        awayTeam,
+                        odds: {
+                            ...MATCHES_DATA[idx].odds,
+                            '1x2': { home: oddHome, draw: oddDraw, away: oddAway },
+                            'ou45': { over: oddOver45, under: oddUnder45 },
+                            'hc05': { home: oddHcHome, away: oddHcAway }
+                        }
+                    };
+                    showToast(`Jadwal ${homeTeam} vs ${awayTeam} diperbarui!`, 'success');
+                }
+                cancelEditMatch();
+            } else {
+                const newMatch = {
+                    id: 'm-' + Date.now(),
+                    stage,
+                    time,
+                    venue,
+                    note: `Jadwal laga ${homeTeam} menghadapi ${awayTeam} (${stage}).`,
+                    homeTeam,
+                    awayTeam,
+                    status: 'OPEN',
+                    result: null,
+                    odds: {
+                        '1x2': { home: oddHome, draw: oddDraw, away: oddAway },
+                        'ou45': { over: oddOver45, under: oddUnder45 },
+                        'ou55': { over: 2.20, under: 1.62 },
+                        'hc05': { home: oddHcHome, away: oddHcAway },
+                        'hc15': { home: 2.65, away: 1.42 }
+                    }
+                };
+                MATCHES_DATA.unshift(newMatch);
+                document.getElementById('admin-match-form').reset();
+                showToast(`Pertandingan baru ${homeTeam} vs ${awayTeam} ditambahkan!`, 'success');
+            }
+
+            saveState();
+            updateUI();
+            renderAdminMatches();
+        }
+
+        function startEditMatch(matchId) {
+            const m = MATCHES_DATA.find(item => item.id === matchId);
+            if (!m) return;
+
+            document.getElementById('edit-match-id').value = m.id;
+            document.getElementById('match-stage').value = m.stage;
+            document.getElementById('match-time').value = m.time;
+            document.getElementById('match-venue').value = m.venue || 'GOR Sekolah';
+
+            const classes8 = ['Kelas 8A', 'Kelas 8B', 'Kelas 8C', 'Kelas 8D', 'Kelas 8E', 'Kelas 8F', 'Kelas 8G', 'Kelas 8H'];
+            const homeSel = document.getElementById('home-team-select');
+            const homeCustom = document.getElementById('home-team-custom');
+            if (classes8.includes(m.homeTeam)) {
+                homeSel.value = m.homeTeam;
+                homeCustom.classList.add('hidden');
+            } else {
+                homeSel.value = '__custom__';
+                homeCustom.classList.remove('hidden');
+                homeCustom.value = m.homeTeam;
+            }
+
+            const awaySel = document.getElementById('away-team-select');
+            const awayCustom = document.getElementById('away-team-custom');
+            if (classes8.includes(m.awayTeam)) {
+                awaySel.value = m.awayTeam;
+                awayCustom.classList.add('hidden');
+            } else {
+                awaySel.value = '__custom__';
+                awayCustom.classList.remove('hidden');
+                awayCustom.value = m.awayTeam;
+            }
+
+            document.getElementById('odd-1x2-home').value = m.odds?.['1x2']?.home ?? 1.85;
+            document.getElementById('odd-1x2-draw').value = m.odds?.['1x2']?.draw ?? 3.25;
+            document.getElementById('odd-1x2-away').value = m.odds?.['1x2']?.away ?? 2.10;
+            document.getElementById('odd-ou45-over').value = m.odds?.ou45?.over ?? 1.80;
+            document.getElementById('odd-ou45-under').value = m.odds?.ou45?.under ?? 1.95;
+            document.getElementById('odd-hc05-home').value = m.odds?.hc05?.home ?? 1.82;
+            document.getElementById('odd-hc05-away').value = m.odds?.hc05?.away ?? 1.96;
+
+            document.getElementById('admin-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-400"></i> Edit Pertandingan: ${m.homeTeam} vs ${m.awayTeam}`;
+            document.getElementById('submit-match-btn').innerHTML = `<i class="fa-solid fa-check"></i> Update Pertandingan`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditMatch() {
+            document.getElementById('edit-match-id').value = '';
+            document.getElementById('admin-match-form').reset();
+            document.getElementById('home-team-custom').classList.add('hidden');
+            document.getElementById('away-team-custom').classList.add('hidden');
+            document.getElementById('admin-form-title').innerHTML = `<i class="fa-solid fa-plus-circle text-brand-neon"></i> Tambah Pertandingan Baru (8A–8H)`;
+            document.getElementById('submit-match-btn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan Pertandingan`;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function toggleMatchStatusAdmin(matchId) {
+            if (!state.isBandarAuthenticated) return;
+            const m = MATCHES_DATA.find(item => item.id === matchId);
+            if (!m) return;
+            m.status = m.status === 'OPEN' ? 'LOCKED' : 'OPEN';
+            state.betSlip = state.betSlip.filter(s => s.matchId !== matchId);
+            saveState();
+            updateUI();
+            renderAdminMatches();
+            showToast(`Status pasaran ${m.homeTeam} vs ${m.awayTeam}: ${m.status === 'OPEN' ? 'BUKA' : 'TERKUNCI'}`, 'info');
+        }
+
+        function deleteMatchAdmin(matchId) {
+            if (!state.isBandarAuthenticated) return;
+            MATCHES_DATA = MATCHES_DATA.filter(item => item.id !== matchId);
+            state.betSlip = state.betSlip.filter(s => s.matchId !== matchId);
+            saveState();
+            updateUI();
+            renderAdminMatches();
+            showToast('Pertandingan dihapus dari jadwal.', 'info');
+        }
+
+        function evaluateLegWin(leg, homeGoals, awayGoals) {
+            const totalGoals = homeGoals + awayGoals;
+            if (leg.marketKey === '1x2') {
+                if (leg.pickKey === 'home') return homeGoals > awayGoals;
+                if (leg.pickKey === 'draw') return homeGoals === awayGoals;
+                if (leg.pickKey === 'away') return awayGoals > homeGoals;
+            }
+            if (leg.marketKey === 'ou45') {
+                return leg.pickKey === 'over' ? totalGoals > 4.5 : totalGoals < 4.5;
+            }
+            if (leg.marketKey === 'ou55') {
+                return leg.pickKey === 'over' ? totalGoals > 5.5 : totalGoals < 5.5;
+            }
+            if (leg.marketKey === 'hc05') {
+                return leg.pickKey === 'home' ? (homeGoals - 0.5) > awayGoals : (awayGoals + 0.5) > homeGoals;
+            }
+            if (leg.marketKey === 'hc15') {
+                return leg.pickKey === 'home' ? (homeGoals - 1.5) > awayGoals : (awayGoals + 1.5) > homeGoals;
+            }
+            return false;
+        }
+
+        function settleMatchResultAdmin(matchId) {
+            if (!state.isBandarAuthenticated) return;
+            const m = MATCHES_DATA.find(item => item.id === matchId);
+            if (!m) return;
+
+            const hInput = document.getElementById(`score-home-${matchId}`);
+            const aInput = document.getElementById(`score-away-${matchId}`);
+            const homeGoals = Math.max(0, parseInt(hInput?.value || '0', 10) || 0);
+            const awayGoals = Math.max(0, parseInt(aInput?.value || '0', 10) || 0);
+
+            m.result = { homeGoals, awayGoals };
+            m.status = 'LOCKED';
+            state.betSlip = state.betSlip.filter(s => s.matchId !== matchId);
+
+            let affectedLegs = 0;
+
+            state.betHistory.forEach(ticket => {
+                let ticketChanged = false;
+                (ticket.legs || []).forEach(leg => {
+                    if (leg.matchId === matchId) {
+                        leg.status = evaluateLegWin(leg, homeGoals, awayGoals) ? 'WON' : 'LOST';
+                        affectedLegs += 1;
+                        ticketChanged = true;
+                    }
+                });
+
+                if (ticketChanged && ticket.status === 'PENDING') {
+                    const anyLost = ticket.legs.some(l => l.status === 'LOST');
+                    const allWon = ticket.legs.every(l => l.status === 'WON');
+
+                    if (anyLost) {
+                        ticket.status = 'LOST';
+                    } else if (allWon) {
+                        ticket.status = 'WON';
+                        const owner = state.players.find(p => p.id === ticket.playerId);
+                        if (owner) {
+                            owner.balance = Number(owner.balance || 0) + Number(ticket.potentialWin || 0);
+                        }
+                    }
+                }
+            });
+
+            saveState();
+            updateUI();
+            renderAdminMatches();
+            renderBandarLedger();
+            showToast(`Skor FT ${m.homeTeam} ${homeGoals} - ${awayGoals} ${m.awayTeam} disahkan (${affectedLegs} kaki tiket diperbarui)!`, 'success');
+        }
+
+        function renderAdminMatches() {
+            const listEl = document.getElementById('admin-matches-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = MATCHES_DATA.map(m => {
+                const defaultH = m.result ? m.result.homeGoals : 2;
+                const defaultA = m.result ? m.result.awayGoals : 1;
+                return `
+                    <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300">${m.stage}</span>
+                                <span class="font-extrabold text-xs sm:text-sm text-white">${m.homeTeam} vs ${m.awayTeam}</span>
+                                <span class="text-[11px] text-slate-400">• ${m.time}</span>
+                                ${m.result ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">FT ${m.result.homeGoals}-${m.result.awayGoals}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center gap-1 bg-brand-card border border-brand-border rounded-xl px-2 py-1">
+                                <span class="text-[10px] text-slate-400 font-bold">Skor:</span>
+                                <input type="number" id="score-home-${m.id}" min="0" max="30" value="${defaultH}" class="w-11 bg-brand-dark border border-brand-border rounded px-1.5 py-0.5 font-mono text-xs text-center text-white">
+                                <span class="text-slate-500 font-bold">:</span>
+                                <input type="number" id="score-away-${m.id}" min="0" max="30" value="${defaultA}" class="w-11 bg-brand-dark border border-brand-border rounded px-1.5 py-0.5 font-mono text-xs text-center text-white">
+                                <button type="button" onclick="settleMatchResultAdmin('${m.id}')" class="ml-1 px-2.5 py-1 rounded-lg bg-brand-green hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px]">
+                                    Sahkan Skor
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="toggleMatchStatusAdmin('${m.id}')" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold ${m.status === 'OPEN' ? 'bg-amber-500/15 border-amber-500/35 text-amber-300' : 'bg-emerald-500/15 border-emerald-500/35 text-brand-neon'}">
+                                ${m.status === 'OPEN' ? 'Kunci Laga' : 'Buka Laga'}
+                            </button>
+                            <button type="button" onclick="startEditMatch('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-[11px] font-bold text-sky-300">
+                                Edit
+                            </button>
+                            <button type="button" onclick="deleteMatchAdmin('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-bold text-rose-300">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAdminAddPlayer(e) {
+            e.preventDefault();
+            if (!state.isBandarAuthenticated) return;
+            const nameInput = document.getElementById('admin-new-player-name');
+            const balInput = document.getElementById('admin-new-player-balance');
+            const created = createPlayerAccount(nameInput.value, Number(balInput.value) || INITIAL_BALANCE);
+            if (!created) return;
+            nameInput.value = '';
+            balInput.value = String(INITIAL_BALANCE);
+            saveState();
+            updateUI();
+            renderAdminPlayers();
+            showToast(`Pemain "${created.name}" ditambahkan!`, 'success');
+        }
+
+        function topUpPlayerAdmin(playerId, amount) {
+            if (!state.isBandarAuthenticated) return;
+            const p = state.players.find(item => item.id === playerId);
+            if (!p) return;
+            p.balance = Math.max(0, Number(p.balance || 0) + amount);
+            saveState();
+            updateUI();
+            renderAdminPlayers();
+            showToast(`Saldo ${p.name} ditambah ${formatRupiah(amount)}!`, 'success');
+        }
+
+        function resetPlayerBalanceAdmin(playerId) {
+            if (!state.isBandarAuthenticated) return;
+            const p = state.players.find(item => item.id === playerId);
+            if (!p) return;
+            p.balance = INITIAL_BALANCE;
+            saveState();
+            updateUI();
+            renderAdminPlayers();
+            showToast(`Saldo ${p.name} direset ke ${formatRupiah(INITIAL_BALANCE)}.`, 'info');
+        }
+
+        function renderAdminPlayers() {
+            const listEl = document.getElementById('admin-players-list');
+            const badge = document.getElementById('admin-players-count-badge');
+            if (badge) badge.textContent = `${state.players.length} Pemain`;
+            if (!listEl) return;
+
+            listEl.innerHTML = state.players.map(p => `
+                <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                        <div class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
+                            <span>${p.name}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">${p.role || 'Pemain'}</span>
+                        </div>
+                        <div class="font-mono text-xs font-extrabold text-brand-gold mt-0.5">${formatRupiah(p.balance)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="topUpPlayerAdmin('${p.id}', 250000)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 font-mono text-[11px] font-bold text-brand-neon">+250rb</button>
+                        <button type="button" onclick="resetPlayerBalanceAdmin('${p.id}')" class="px-2.5 py-1 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border text-[11px] font-semibold text-slate-300">Reset</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBandarLedger() {
+            const totalTicketsEl = document.getElementById('ledger-total-tickets-badge');
+            const totalStakeEl = document.getElementById('ledger-total-stake');
+            const pendingLiabEl = document.getElementById('ledger-pending-liability');
+            const totalPayoutEl = document.getElementById('ledger-total-payout');
+            const netPosEl = document.getElementById('ledger-net-position');
+            const listEl = document.getElementById('admin-all-tickets-ledger');
+            if (!listEl) return;
+
+            const tickets = state.betHistory || [];
+            let totalStake = 0;
+            let pendingLiability = 0;
+            let settledStake = 0;
+            let totalPayout = 0;
+
+            tickets.forEach(t => {
+                const stake = Number(t.stake || 0);
+                const potWin = Number(t.potentialWin || 0);
+                totalStake += stake;
+                if (t.status === 'PENDING') {
+                    pendingLiability += potWin;
+                } else {
+                    settledStake += stake;
+                    if (t.status === 'WON') totalPayout += potWin;
+                }
+            });
+
+            const netPosition = settledStake - totalPayout;
+
+            if (totalTicketsEl) totalTicketsEl.textContent = `${tickets.length} Tiket Masuk`;
+            if (totalStakeEl) totalStakeEl.textContent = formatRupiah(totalStake);
+            if (pendingLiabEl) pendingLiabEl.textContent = formatRupiah(pendingLiability);
+            if (totalPayoutEl) totalPayoutEl.textContent = formatRupiah(totalPayout);
+            if (netPosEl) {
+                netPosEl.textContent = `${netPosition >= 0 ? '+' : ''}${formatRupiah(netPosition)}`;
+                netPosEl.className = `font-mono font-extrabold text-sm sm:text-base mt-1 ${netPosition >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
+
+            if (tickets.length === 0) {
+                listEl.innerHTML = `<div class="bg-brand-dark/60 border border-brand-border/70 rounded-xl p-4 text-center text-xs text-slate-400">Belum ada tiket masuk di Room <strong class="text-white">${state.roomCode}</strong>.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = tickets.map(t => {
+                const statusChip = t.status === 'WON'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">MENANG</span>'
+                    : (t.status === 'LOST'
+                        ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">KALAH</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">AKTIF</span>');
+                const legsSummary = (t.legs || []).map(l => `${l.selectionLabel} @${Number(l.odds || 0).toFixed(2)}`).join(' × ');
+                return `
+                    <div class="bg-brand-dark/80 border border-brand-border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono font-bold text-white">${t.id}</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px]">${t.playerName || 'Pemain'}</span>
+                                ${statusChip}
+                                <span class="text-[10px] text-slate-500">${t.timestamp || ''}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 truncate">${legsSummary}</div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 font-mono">
+                            <div class="text-right">
+                                <div class="text-[10px] text-slate-400">Modal</div>
+                                <div class="font-bold text-white">${formatRupiah(t.stake || 0)}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] text-slate-400">Hadiah</div>
+                                <div class="font-bold text-emerald-400">${formatRupiah(t.potentialWin || 0)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleChangeBandarPin(e) {
+            e.preventDefault();
+            if (!state.isBandarAuthenticated) return;
+            const p1 = document.getElementById('new-bandar-pin').value.trim();
+            const p2 = document.getElementById('confirm-bandar-pin').value.trim();
+            if (!/^\d{4,6}$/.test(p1)) {
+                showToast('PIN harus 4 sampai 6 digit angka!', 'warning');
+                return;
+            }
+            if (p1 !== p2) {
+                showToast('Konfirmasi PIN baru tidak cocok!', 'error');
+                return;
+            }
+            state.bandarPin = p1;
+            document.getElementById('new-bandar-pin').value = '';
+            document.getElementById('confirm-bandar-pin').value = '';
+            saveState();
+            showToast('PIN Bandar berhasil diperbarui!', 'success');
+        }
+
+        function exportJsonData() {
+            const area = document.getElementById('json-backup-area');
+            if (!area) return;
+            area.value = JSON.stringify(buildRoomSharedSnapshot(), null, 2);
+            showToast('Data JSON diekspor ke kotak teks.', 'success');
+        }
+
+        function importJsonData() {
+            if (!state.isBandarAuthenticated) return;
+            const area = document.getElementById('json-backup-area');
+            if (!area || !area.value.trim()) {
+                showToast('Tempelkan data JSON terlebih dahulu.', 'warning');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(area.value.trim());
+                localRevision += 1;
+                applySharedSnapshot(parsed);
+                saveState();
+                showToast('Data JSON berhasil diimpor!', 'success');
+            } catch (err) {
+                showToast('JSON tidak valid!', 'error');
+            }
+        }
+
+        function resetDefaultMatches() {
+            if (!state.isBandarAuthenticated) return;
+            MATCHES_DATA = JSON.parse(JSON.stringify(DEFAULT_MATCHES_DATA));
+            state.betSlip = [];
+            saveState();
+            updateUI();
+            renderAdminMatches();
+            showToast('Jadwal 8 pertandingan Kelas 8A–8H direset ke awal.', 'info');
+        }
+
+        function resetAllStorageData() {
+            if (!state.isBandarAuthenticated) return;
+            state.players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+            state.activePlayerId = state.players[0].id;
+            MATCHES_DATA = JSON.parse(JSON.stringify(DEFAULT_MATCHES_DATA));
+            state.betHistory = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_TICKETS));
+            state.betSlip = [];
+            saveState();
+            updateUI();
+            renderAdminMatches();
+            renderAdminPlayers();
+            renderBandarLedger();
+            showToast('Seluruh data Room direset ke setelan awal.', 'success');
+        }
+
+        function updatePlayerSelectUI() {
+            const select = document.getElementById('active-player-select');
+            if (!select) return;
+            select.innerHTML = state.players.map(p => `
+                <option value="${p.id}" ${p.id === state.activePlayerId ? 'selected' : ''}>${p.name}</option>
+            `).join('');
+        }
+
+        function updateUI() {
+            const player = getActivePlayer();
+            const balEl = document.getElementById('balance-display');
+            if (balEl) balEl.textContent = formatRupiah(player.balance);
+
+            const myTickets = state.betHistory.filter(t => t.playerId === player.id);
+            const navBadge = document.getElementById('nav-history-badge');
+            const mnavBadge = document.getElementById('mnav-history-badge');
+            if (navBadge) navBadge.textContent = String(myTickets.length);
+            if (mnavBadge) mnavBadge.textContent = String(myTickets.length);
+
+            updatePlayerSelectUI();
+            updateBandarAuthUI();
+            updateSyncIndicatorUI(state.syncMode === 'FIREBASE_RTDB' && Boolean(getCleanFirebaseRtdbBaseUrl()));
+            renderHeroStats();
+            renderMatches();
+            renderStandings();
+            renderRoomActivityFeed();
+            renderBetSlip();
+
+            if (!document.getElementById('view-history').classList.contains('hidden')) {
+                renderBetHistory();
+            }
+            if (!document.getElementById('view-admin').classList.contains('hidden') && state.isBandarAuthenticated) {
+                renderAdminMatches();
+                renderAdminPlayers();
+                renderBandarLedger();
+            }
+        }
+
+        window.onload = function() {
+            loadSavedState();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
